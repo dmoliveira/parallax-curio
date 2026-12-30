@@ -1,0 +1,13 @@
+{
+  "started": "2026-12-30T05:49:13.168Z",
+  "sceneAndKernel": "f9d8927023b8b66bd430c8703f0c6bfb5d92fd84 7477928759540d24111559a18e6c438be9e0cab9",
+  "node": "v26.15.1",
+  "cpu": "Apple M5 Pro",
+  "platform": "darwin",
+  "osRelease": "25.4.0",
+  "arch": "arm64",
+  "hostRamBytes": 68719476736,
+  "logicalCpus": 18,
+  "blood": "0.0.27",
+  "three": "0.180.0"
+}

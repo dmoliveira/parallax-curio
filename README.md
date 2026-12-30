@@ -36,3 +36,7 @@ blood build kernel.pose --emit cdylib --target wasm32-unknown-unknown -o ../site
 ## 🚀 Publishing
 
 Push to main to run the scene checks and publish the site directory through GitHub Actions. Each exhibit URL keeps its original drawer number. See the [release notes](CHANGELOG.md) for the scope of the current edition.
+
+## 📐 Performance notebook
+
+[Explore all fifty drawer measurements](https://dmoliveira.github.io/parallax-curio/metrics/) or open **Frame metrics** on a miniature to inspect a draw on your device. The [measurement guide](METRICS.md) covers Blood compile time, peak memory, WASM and Three.js sizes, individual observations, thermal limits, and per-drawer work timers.

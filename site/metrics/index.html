@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Measurements · Parallax Curio</title
+  ><link rel="stylesheet" href="../style.css" />
+  <style>
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #d6d1c6;
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    th {
+      font-size: 13px;
+    }
+    #summary {
+      max-width: 85ch;
+    }
+    select {
+      font: inherit;
+    }
+    aside {
+      padding: 12px 0;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    main {
+      padding-top: 32px;
+      padding-bottom: 60px;
+    }
+    .cover {
+      background: #183b33;
+      color: #fbf4de;
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+    }
+    .cover > div {
+      padding: clamp(22px, 4vw, 58px);
+    }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cover h1 {
+      margin: 12px 0;
+      font-size: clamp(38px, 5vw, 70px);
+    }
+    .cover p {
+      margin-bottom: 0;
+      color: #d6ded1;
+    }
+    .figures {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 32px;
+    }
+    .figure {
+      padding: 16px 20px;
+      border: 1px solid #d6d1c6;
+      border-radius: 6px;
+      background: #fffdf6;
+    }
+    .figure strong {
+      font:
+        36px Georgia,
+        serif;
+      display: block;
+    }
+    .figure small {
+      color: #426655;
+      letter-spacing: 0.08em;
+    }
+    .figure span {
+      font-size: 13px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: end;
+      margin: 18px 0;
+    }
+    .filters label {
+      display: grid;
+      gap: 4px;
+    }
+    .filters select {
+      border: 1px solid #aaa498;
+      border-radius: 4px;
+      padding: 8px;
+      background: #fff;
+    }
+    .scroll {
+      max-height: 65vh;
+      border: 1px solid #d6d1c6;
+      border-radius: 5px;
+      background: #fffdf6;
+    }
+    thead {
+      position: sticky;
+      top: 0;
+      background: #e7ece1;
+      z-index: 1;
+    }
+    tbody tr:nth-child(even) {
+      background: #f5f3e9;
+    }
+    tbody tr:hover {
+      background: #e8eee1;
+    }
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      background: inherit;
+    }
+    tr {
+      background: inherit;
+    }
+    thead tr {
+      background: #e7ece1;
+    }
+    tbody tr {
+      background: #fffdf6;
+    }
+    .microbar {
+      display: inline-block;
+      width: 36px;
+      height: 6px;
+      background: #e1e7d9;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .microbar i {
+      display: block;
+      height: 100%;
+      background: #4f7862;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details {
+      margin: 14px 0;
+    }
+    h2 {
+      font-size: 32px;
+    }
+    .caption {
+      max-width: 88ch;
+    }
+    .links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 720px) {
+      .cover {
+        grid-template-columns: 1fr;
+      }
+      .cover img {
+        height: 115px;
+      }
+      .figures {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .figure {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+      }
+      .figure strong {
+        font-size: 25px;
+      }
+      td:first-child,
+      th:first-child {
+        max-width: 160px;
+        white-space: normal;
+      }
+    }
+  </style>
+  <header>
+    <a href="../">Parallax Curio</a>
+    <nav><a href="../#collection">Collection</a></nav>
+  </header>
+  <main>
+    <section class="cover">
+      <div>
+        <small>PERFORMANCE NOTEBOOK</small>
+        <h1>Inside the miniatures</h1>
+        <p id="summary">Loading baseline…</p>
+      </div>
+      <img
+        src="../assets/cabinet.jpg"
+        alt="Illustrated cross sections of mechanical miniatures"
+      />
+    </section>
+    <section class="figures" aria-label="Blood compiler and runtime">
+      <div class="figure">
+        <small>FIRST BUILD</small><strong>15.25 s</strong
+        ><span>1.24 GiB peak process RSS</span>
+      </div>
+      <div class="figure">
+        <small>REPEAT BUILD</small><strong>0.06 s</strong
+        ><span>66.4 MiB peak process RSS</span>
+      </div>
+      <div class="figure">
+        <small>SHIPPED KERNEL</small><strong>4,425 B</strong
+        ><span>1,921 B with gzip</span>
+      </div>
+    </section>
+    <p class="caption">
+      The two builds ran on the same Linux runner against unchanged source. The
+      shipped kernel size is from the original macOS build.
+      <a href="./runs/blood-build-52689731484/first.time">First build log</a> ·
+      <a href="./runs/blood-build-52689731484/repeat.time">Repeat build log</a>
+    </p>
+    <h2>Drawer measurements</h2>
+    <p>
+      Each drawer ran in its own Node process, with the real Blood WebAssembly
+      functions and a lightweight substitute for Three.js. The median covers
+      three fixed poses after one warm-up. Geometry counts and Blood calls below
+      refer to the middle pose. Browser rendering, the construction-detail
+      overlay and GPU memory are outside these timings.
+    </p>
+    <div class="filters">
+      <label
+        >Find a drawer<input
+          type="search"
+          id="search"
+          placeholder="Number or title" /></label
+      ><label
+        >Order by
+        <select id="order">
+          <option value="id">Drawer number</option>
+          <option value="wall">Scene time</option>
+          <option value="peakProcessRssKiB">Process memory</option>
+          <option value="calls">Blood calls</option>
+          <option value="shapes">Shape count</option>
+        </select></label
+      ><span id="count" aria-live="polite"></span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Drawer</th>
+            <th>Scene µs</th>
+            <th>CPU µs</th>
+            <th>Peak RSS MiB</th>
+            <th>JS heap MiB</th>
+            <th>WASM init ms</th>
+            <th>Shapes</th>
+            <th>Blood calls</th>
+            <th>Preview KiB</th>
+            <th>Capture interval s</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <h2>Reading the numbers</h2>
+    <p>
+      Peak RSS includes Node, V8, JavaScript and WebAssembly for the entire
+      worker lifetime. The heap column is a single end-of-run observation. WASM
+      linear memory is its accessible buffer capacity and overlaps process
+      memory. CPU samples at this scale are sensitive to timer resolution and
+      background activity.
+    </p>
+    <p>
+      Inside each drawer, open <b>Frame metrics</b> to inspect your last
+      user-driven draw. It adds no animation loop. Capture interval is elapsed
+      time between consecutive preview writes in the original automated browser
+      pass, including navigation, orbit checks and image encoding. The first
+      interval has no recorded start. Original authoring time was untracked.
+      Future editing sessions can be timed per drawer in the repository.
+    </p>
+    <p>
+      <a href="./runs/baseline-v1/drawers.jsonl">Raw per-drawer observations</a>
+      · <a href="./runs/baseline-v1/environment.json">Machine and versions</a> ·
+      <a
+        href="https://github.com/dmoliveira/parallax-curio/blob/main/METRICS.md"
+        >Build measurements and reproduction</a
+      >
+    </p>
+  </main>
+  <script type="module">
+    const run = "./runs/baseline-v1/",
+      [env, raw] = await Promise.all([
+        fetch(run + "environment.json").then((r) => r.json()),
+        fetch(run + "drawers.jsonl").then((r) => r.text()),
+      ]);
+    const historical = await fetch("./runs/original-capture.jsonl").then((r) =>
+      r.text(),
+    );
+    const capture = new Map(
+      historical
+        .trim()
+        .split("\n")
+        .map(JSON.parse)
+        .map((d) => [d.id, d.previousWriteToThisWriteMs]),
+    );
+    const median = (a) => a.toSorted((a, b) => a - b)[1];
+    const data = raw
+      .trim()
+      .split("\n")
+      .map(JSON.parse)
+      .map((d) => ({
+        ...d,
+        wall: median(d.samples.map((s) => s.wallMs)) * 1000,
+        cpu: median(d.samples.map((s) => s.cpuUs)),
+        calls: Object.values(d.samples[1].calls).reduce((a, b) => a + b, 0),
+        shapes: d.samples[1].shapes,
+      }));
+    document.querySelector("#summary").textContent =
+      data.length +
+      " drawers • " +
+      env.cpu +
+      " • Node " +
+      env.node +
+      " • Blood " +
+      env.blood +
+      " • " +
+      data[0].wasmMemoryBytes / 65536 +
+      " WASM memory pages in the first drawer.";
+    const order = document.querySelector("#order"),
+      rows = document.querySelector("#rows");
+    const peak = Math.max(...data.map((d) => d.wall)),
+      search = document.querySelector("#search");
+    function show() {
+      rows.replaceChildren();
+      const q = search.value.toLowerCase().trim();
+      const found = data.filter(
+        (d) => String(d.id) === q || d.title.toLowerCase().includes(q),
+      );
+      document.querySelector("#count").textContent =
+        found.length + " of " + data.length + " drawers";
+      for (const d of found.toSorted((a, b) =>
+        order.value === "id" ? a.id - b.id : b[order.value] - a[order.value],
+      )) {
+        const row = rows.insertRow(),
+          link = document.createElement("a");
+        link.href = "../#" + d.id;
+        link.textContent = d.id + " · " + d.title;
+        row.insertCell().append(link);
+        for (const n of [
+          d.wall.toFixed(1),
+          d.cpu,
+          (d.peakProcessRssKiB / 1024).toFixed(1),
+          (d.heapUsedBytes / 1048576).toFixed(1),
+          d.initMs.toFixed(2),
+          d.shapes,
+          d.calls,
+          (d.thumbnailBytes / 1024).toFixed(1),
+          capture.get(d.id) == null
+            ? "—"
+            : (capture.get(d.id) / 1000).toFixed(2),
+        ])
+          row.insertCell().textContent = n;
+        const bar = document.createElement("span");
+        bar.className = "microbar";
+        bar.innerHTML =
+          '<i style="width:' + Math.max(2, (100 * d.wall) / peak) + '%"></i>';
+        row.cells[1].prepend(bar);
+      }
+    }
+    search.oninput = show;
+    order.onchange = show;
+    show();
+  </script>
+</html>

@@ -1,0 +1,6 @@
+blood 0.0.27 (#b574eb11, store vintage #b6a0044a)
+Linux 7.0.0-1020-azure x86_64
+CPU(s):                                  4
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+15c69247c8fa73ec32957888d1406e75c455476f
+4632 ../results/first.wasm

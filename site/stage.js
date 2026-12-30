@@ -264,6 +264,14 @@ export async function stage(canvas) {
   };
   canvas.onpointerup = canvas.onpointercancel = () => (previous = null);
   return {
+    metrics() {
+      return {
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        geometries: renderer.info.memory.geometries,
+        wasmBytes: instance.exports.memory.buffer.byteLength,
+      };
+    },
     draw,
     clear,
     wire(v) {

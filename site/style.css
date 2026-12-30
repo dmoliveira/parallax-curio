@@ -210,3 +210,6 @@ button[aria-pressed="true"] {
 
 #study {width:135px;height:55px;right:12px;bottom:12px;pointer-events:none;border:1px solid #aca998;background:#fffcf2;}
 #study[hidden]{display:none}
+#metrics{margin:16px 0;font-size:14px}
+#metrics summary{cursor:pointer;font-weight:600}
+#reading{display:block;padding:10px 0;line-height:1.7;color:#476252;font-variant-numeric:tabular-nums}

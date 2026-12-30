@@ -21,9 +21,22 @@ function cards() {
       )
       .join("") || "No matching exhibits.";
 }
+let lastSubmitMs = 0;
+function reportFrame() {
+  if (!engine || !active || !$("metrics").open) return;
+  const m = engine.metrics();
+  Object.assign($("reading").dataset, m, {submitMs:lastSubmitMs});
+  $("reading").textContent = lastSubmitMs.toFixed(2) + " ms CPU-side draw submission · " +
+    m.calls + " main-view draw calls · " + m.triangles.toLocaleString() + " submitted triangles · " +
+    m.geometries + " renderer geometries · " + (m.wasmBytes / 1024) + " KiB WASM linear memory";
+}
+$("metrics").ontoggle = reportFrame;
 function draw() {
-  if (engine && active)
-    engine.draw(active.id, +$("time").value / 1000, +$("value").value / 100);
+  if (!engine || !active) return;
+  const start = performance.now();
+  engine.draw(active.id, +$("time").value / 1000, +$("value").value / 100);
+  lastSubmitMs = performance.now() - start;
+  reportFrame();
 }
 async function route() {
   const e = exhibits.find((e) => e.id === Number(location.hash.slice(1)));
