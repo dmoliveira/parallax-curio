@@ -1,3 +1,4 @@
+import { examples } from "./workshop/examples.js";
 import { openingPose } from "./workshop/views.js";
 import { exhibits } from "./catalog.js";
 import { briefs } from "./workshop/briefs.js";
@@ -97,6 +98,7 @@ async function route() {
   $("brief").textContent = briefs[e.id - 1];
   $("number").textContent = "DRAWER " + String(e.id).padStart(2, "0") + " / 50";
   $("knob").textContent = e.parameter;
+  $("example").textContent=examples[e.id].label+" →";
   const spec = drawers[e.id];
   $("b-name").textContent = spec.b;
   $("c-name").textContent = spec.c;
@@ -155,6 +157,21 @@ $("reset").onclick = () => {
   engine.reset(active.id);
   engine.wire((wire = false));
   $("wire").setAttribute("aria-pressed","false");
+  draw();
+};
+$("example").onclick = () => {
+  if(!active || !engine) return;
+  const sample=examples[active.id];
+  playing=false;
+  cancelAnimationFrame(timer);
+  $("play").textContent="Play";
+  $("time").value=sample.time;
+  $("value").value=sample.k;
+  $("edit-b").value=sample.b;
+  $("edit-c").value=sample.c;
+  anchor={k:sample.k/100,b:sample.b/100};
+  $("inspect").setAttribute("aria-pressed",String(sample.mode));
+  engine.reset(active.id);
   draw();
 };
 $("inspect").onclick = () => {

@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { exhibit } from "../site/scenes.js";
 import { drawers } from "../site/workshop/drawers.js";
 import { briefs } from "../site/workshop/briefs.js";
-import { openingPose } from "../site/workshop/views.js";
+import { examples } from "../site/workshop/examples.js";
+import { openingPose, openingViews } from "../site/workshop/views.js";
 import { poolCount } from "../site/workshop/connectivity.js";
 import { snowRun } from "../site/workshop/snow.js";
 const { instance } = await WebAssembly.instantiate(
@@ -36,6 +37,11 @@ for (let id = 1; id <= 50; id++) {
   assert(briefs[id - 1]);
   assert(openingPose[id] > 0 && openingPose[id] < 1);
   assert(drawers[id].mode);
+  assert(openingViews[id].length===4 && openingViews[id].every(Number.isFinite));
+  const {label,time,k,b,c,mode}=examples[id];
+  assert(label && time>=0 && time<=1000 && [k,b,c].every(v=>v>=0 && v<=100));
+  const outcome=draw(id,time/1000,k/100,{b:b/100,c:c/100,mode,anchor:{k:k/100,b:b/100}});
+  assert(typeof outcome==="string" && !/NaN|Infinity/.test(outcome));
 }
 assert.match(draw(3, 0.4, 0.34), /0\.0 model cm/);
 assert.match(draw(5, 0.5, 0, { b: 0, c: 0 }), /courtyard 1/);
