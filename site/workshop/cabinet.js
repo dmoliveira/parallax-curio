@@ -185,6 +185,11 @@ export function moth(s, t, k) {
       s.skin(0, 0, 0, p, [0, 1, 2, 0, 2, 3], j % 2 ? 0xede0c3 : 0xd9c7a8);
       path(s, [p[0], p[3]], 0.009, brass);
       path(s, [p[0], p[2]], 0.006, 0x9c8a6d);
+      // Ink follows the moving pleats, including the scalloped trailing border.
+      for(const [a,b,ink] of [[.66,.84,0xad754c],[-.95,-.80,0x54463b]]){
+        const band=[P(u,a),P(v,a),P(v,b),P(u,b)].map(([x,y,z])=>[x,y+.006,z]);
+        s.skin(0,0,0,band,[0,1,2,0,2,3],ink);
+      }
       if (j === 5 || j === 6) {
         const spot = P((u + v) / 2, 0.25);
         s.ball(spot[0], spot[1] + 0.012, spot[2], 0.077, 0.02, 0.092, 0x957549);
@@ -455,7 +460,13 @@ export function vine(s, t, k) {
   );
   if (q.mode) grow(0.8, brass, true);
   const tip = grow(0, green, false);
-  s.ball(...target, 0.17, 0.17, 0.17, brass);
+  // Adjustable reading lamp and a weighted stand give the light a visible source.
+  const pole=1.59;
+  s.turned(pole,.01,-.35,[[0,0],[.27,0],[.30,.05],[.23,.11],[.08,.15]],iron);
+  s.rod([pole,.15,-.35],[pole,2.92,-.35],.049,brass);
+  s.rod([pole,2.92,-.35],[target[0],2.92,0],.046,brass);
+  s.turned(target[0],2.65,0,[[.25,0],[.25,.04],[.11,.20],[.075,.26]],green);
+  s.ball(...target, .14,.14,.14,0xffdfa0);
   return (
     "Day " +
     Math.round(t * 30) +

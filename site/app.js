@@ -49,6 +49,8 @@ $("metrics").ontoggle = reportFrame;
 function draw() {
   if (!engine || !active) return;
   const start = performance.now();
+  for(const id of ["value","edit-b","edit-c","time"])
+    $(id+"-read").textContent=(id==="time"?Math.round(+$(id).value/10):$(id).value)+"%";
   const observation = engine.draw(
     active.id,
     +$("time").value / 1000,
@@ -103,6 +105,8 @@ async function route() {
   $("inspect").setAttribute("aria-pressed", "false");
   $("prev").href = "#" + exhibits[(i + 49) % 50].id;
   $("next").href = "#" + exhibits[(i + 1) % 50].id;
+  $("prev").textContent="← "+exhibits[(i+49)%50].title;
+  $("next").textContent=exhibits[(i+1)%50].title+" →";
   $("time").value = Math.round(openingPose[e.id] * 1000);
   $("value").value = 48;
   const remembered = editStates.get(e.id);
@@ -117,7 +121,7 @@ async function route() {
     engine = await (ready ??= import("./stage.js").then(m=>m.stage(canvas)));
     if (active !== e) return;
     engine.clear();
-    engine.reset();
+    engine.reset(e.id);
     engine.wire((wire = false));
     $("wire").setAttribute("aria-pressed", "false");
     draw();
@@ -132,6 +136,7 @@ async function route() {
 $("pin").onclick = () => {
   if (!engine) return;
   $("pinned").querySelector("img").src = canvas.toDataURL("image/webp", 0.88);
+  $("pin-note").textContent = $("observation").textContent;
   $("pinned").hidden = false;
 };
 $("dismiss").onclick = () => {
@@ -147,7 +152,9 @@ $("reset").onclick = () => {
   playing = false;
   $("play").textContent = "Play";
   $("inspect").setAttribute("aria-pressed", "false");
-  engine.reset();
+  engine.reset(active.id);
+  engine.wire((wire = false));
+  $("wire").setAttribute("aria-pressed","false");
   draw();
 };
 $("inspect").onclick = () => {
@@ -165,6 +172,8 @@ $("section").onchange=cards;
 $("search").oninput = cards;
 $("time").oninput = $("value").oninput = draw;
 canvas.addEventListener("orbit", draw);
+for(const [id,factor] of [["closer",.84],["farther",1/.84]]) $(id).onclick=()=>{if(engine){engine.magnify(factor);draw()}};
+
 $("left").onclick = () => {
   if(!engine)return;engine.rotate(-Math.PI / 4);
   draw();

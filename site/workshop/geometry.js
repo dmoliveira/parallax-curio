@@ -5,7 +5,7 @@ export function studioTools(root) {
   let wireframe = false;
   const temporary = [],
     materials = new Map(),
-    shapes = new Map();
+    shapes = new Map(), masks = new Map();
   const glaze = new T.CanvasTexture(glazeCanvas());
   glaze.colorSpace = T.SRGBColorSpace;
   glaze.wrapS = T.RepeatWrapping;
@@ -86,6 +86,30 @@ export function studioTools(root) {
     }
     return add(g, x, y, z, color, finish, !shared);
   }
+  // Alpha-tested front and back faces share the same punched pattern and cast matching shadows.
+  function maskPlate(x,y,z,w,h,depth,color,holes,index) {
+    if(wireframe) return plaque(x,y,z,[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],depth,color,"brass",holes);
+    if(!masks.has(index)){
+      const canvas=document.createElement("canvas"); canvas.width=canvas.height=512;
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="white";ctx.fillRect(0,0,512,512);
+      ctx.fillStyle="black";ctx.beginPath();
+      for(const [u,v,r] of holes){
+        const cx=(u/w+.5)*512,cy=(.5-v/h)*512,rx=r*512/w,ry=r*512/h;
+        ctx.moveTo(cx+rx,cy);ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+      }
+      ctx.fill();
+      const mask=new T.CanvasTexture(canvas);
+      const m=new T.MeshPhongMaterial({color,alphaMap:mask,alphaTest:.5,side:T.DoubleSide,shininess:47,specular:0x8b744c});
+      masks.set(index,{g:new T.PlaneGeometry(w,h),m,mask});
+    }
+    const {g,m}=masks.get(index);
+    for(const offset of [0,depth]){
+      const face=new T.Mesh(g,m);
+      face.position.set(x,y,z+offset);face.castShadow=true;
+      root.add(face); temporary.push([face,false]);
+    }
+  }
   function skin(x, y, z, points, indices, color, finish) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(points.flat(), 3));
@@ -112,6 +136,7 @@ export function studioTools(root) {
   return {
     turned,
     plaque,
+    maskPlate,
     skin,
     clear,
     glaze,
@@ -119,6 +144,8 @@ export function studioTools(root) {
       clear(false);
       for (const g of shapes.values()) g.dispose();
       shapes.clear();
+      for(const {g,m,mask} of masks.values()){g.dispose();m.dispose();mask.dispose()}
+      masks.clear();
     },
     first: () => temporary[0]?.[0],
   };

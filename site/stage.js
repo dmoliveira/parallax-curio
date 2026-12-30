@@ -4,6 +4,7 @@ import { finishMaterial, stageStyle } from "./workshop/finishes.js";
 import { lightTent } from "./workshop/studio.js";
 import { studioTools } from "./workshop/geometry.js";
 import { vesselRadius } from "./workshop/ceramics.js";
+import { openingViews } from "./workshop/views.js";
 import { exhibit } from "./scenes.js";
 export async function stage(canvas) {
   const { instance } = await WebAssembly.instantiate(
@@ -19,7 +20,8 @@ export async function stage(canvas) {
   renderer.shadowMap.enabled = true;
   const scene = new T.Scene(),
     root = new T.Group(),
-    camera = new T.PerspectiveCamera(34, 1, 0.02, 80);
+    camera = new T.PerspectiveCamera(34, 1, 0.02, 80),
+    registrationCamera = new T.OrthographicCamera(-2,2,2,-2,.02,80);
   scene.background = new T.Color(0xe9e4d9);
   scene.add(root);
   lightTent(renderer, scene);
@@ -29,7 +31,8 @@ export async function stage(canvas) {
   const rimLight = new T.DirectionalLight(0xffdfae, 1.65);
   rimLight.position.set(-3, 4, -3);
   scene.add(rimLight);
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   lightSetup();
   function lightSetup() {
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -51,7 +54,7 @@ export async function stage(canvas) {
   scene.add(secondProjector,secondProjector.target);
   const floor = new T.Mesh(
     new T.PlaneGeometry(100, 100),
-    new T.MeshStandardMaterial({ color: 0xe1daca }),
+    new T.MeshLambertMaterial({ color: 0xe1daca }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -60,7 +63,7 @@ export async function stage(canvas) {
   const baseGeometry = new RoundedBoxGeometry(4.85, 0.13, 3.25, 2, 0.055);
   const base = new T.Mesh(
     baseGeometry,
-    new T.MeshStandardMaterial({ roughness: 0.54 }),
+    new T.MeshLambertMaterial(),
   );
   base.position.y = -0.075;
   base.castShadow = base.receiveShadow = true;
@@ -73,6 +76,9 @@ export async function stage(canvas) {
   trim.castShadow = trim.receiveShadow = true;
   scene.add(trim);
   const geos = {
+    sliver: new T.BoxGeometry(1,1,1),
+    axle: new T.CylinderGeometry(1,1,1,10),
+    bead: new T.SphereGeometry(1,10,8),
     box: new RoundedBoxGeometry(1, 1, 1, 1, 0.045),
     ball: new T.SphereGeometry(1, 20, 14),
     rod: new T.CylinderGeometry(1, 1, 1, 20),
@@ -87,7 +93,7 @@ export async function stage(canvas) {
     wire = false,
     angle = 0.46,
     height = 0.26,
-    zoom = 6.5;
+    zoom = 6.5, aim = 1.15;
   function flush() {
     if (!pending) return;
     obj.updateMatrix();
@@ -119,12 +125,12 @@ export async function stage(canvas) {
     pending = group;
     return obj;
   }
-  const box = (x, y, z, w, h, d, c) => emit("box", x, y, z, w, h, d, c);
-  const ball = (x, y, z, w, h, d, c) => emit("ball", x, y, z, w, h, d, c);
+  const box = (x, y, z, w, h, d, c) => emit(Math.min(w,h,d)<.055 ? "sliver" : "box", x,y,z,w,h,d,c);
+  const ball = (x, y, z, w, h, d, c) => emit(Math.max(w,h,d)<.09 ? "bead" : "ball", x,y,z,w,h,d,c);
   function rod(a, b, r, c) {
     v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const m = emit(
-      "rod",
+      r < .042 ? "axle" : "rod",
       (a[0] + b[0]) / 2,
       (a[1] + b[1]) / 2,
       (a[2] + b[2]) / 2,
@@ -403,6 +409,7 @@ export async function stage(canvas) {
         b.mesh.instanceMatrix.needsUpdate = true;
         b.material.wireframe = wire;
       }
+      renderer.shadowMap.needsUpdate = true;
       preparedKey = key;
     }
     const w = canvas.clientWidth,
@@ -439,15 +446,24 @@ export async function stage(canvas) {
       let dist = zoom * Math.max(1, 1.15 / camera.aspect);
       camera.position.set(
         dist * Math.sin(angle) * Math.cos(height),
-        1.1 + dist * Math.sin(height),
+        aim + dist * Math.sin(height),
         dist * Math.cos(angle) * Math.cos(height),
       );
-      camera.lookAt(0, 1.15, 0);
+      camera.lookAt(0, aim, 0);
       if (shot) {
         camera.position.fromArray(shot.eye);
         camera.lookAt(...shot.target);
       }
-      renderer.render(scene, camera);
+      if(id===38 && controls.mode){
+        const half=Math.max(1.48,1.6/camera.aspect);
+        registrationCamera.left=-half*camera.aspect;
+        registrationCamera.right=half*camera.aspect;
+        registrationCamera.top=half;
+        registrationCamera.bottom=-half;
+        registrationCamera.position.set(0,1.35,6);
+        registrationCamera.updateProjectionMatrix();
+        renderer.render(scene,registrationCamera);
+      } else renderer.render(scene, camera);
     }
     return observation;
   }
@@ -485,10 +501,9 @@ export async function stage(canvas) {
     rotate(v) {
       angle += v;
     },
-    reset() {
-      height = 0.26;
-      angle = 0.46;
-      zoom = 6.5;
+    magnify(factor) { zoom = Math.min(13,Math.max(3.1, zoom*factor)); },
+    reset(id = currentId) {
+      [angle,height,zoom,aim] = openingViews[id];
     },
   };
 }

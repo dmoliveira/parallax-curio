@@ -84,6 +84,14 @@ export function avalanche(s, t, k) {
       }
     }
   s.skin(0, 0, 0, v, faces, 0x8e8c7f);
+  // Join the slope to its base with exposed strata along the four cut faces.
+  const edge=[...Array.from({length:sim.nx},(_,i)=>i),...Array.from({length:sim.nz-1},(_,i)=>(i+2)*sim.nx-1),...Array.from({length:sim.nx-1},(_,i)=>v.length-2-i),...Array.from({length:sim.nz-2},(_,i)=>(sim.nz-2-i)*sim.nx)];
+  for (const [lo,hi,color] of [[0,.39,0x675540],[.39,.47,0xb7966e],[.47,1,0x88735c]]){
+    const wall=[],indices=[];
+    for(const n of edge){const [x,y,z]=v[n];wall.push([x,y*lo,z],[x,y*hi,z]);}
+    for(let i=0;i<edge.length;i++){const a=i*2,b=(a+2)%wall.length;indices.push(a,b,a+1,a+1,b,b+1)}
+    s.skin(0,0,0,wall,indices,color);
+  }
   const snowy = [];
   for (let n = 0; n < faces.length; n += 3)
     if (faces.slice(n, n + 3).some((i) => snow[i] > 0.018))

@@ -373,7 +373,9 @@ export function plates(s, t, k) {
       for (let i = 0; i < N; i++)
         if (holesAt(i, j, z))
           holes.push([(i - 9.5) * scale, (j - 9.5) * scale, 0.042]);
-    s.plaque(
+    const plateX=offsets[z]*scale;
+    if(s.maskPlate) s.maskPlate(plateX,1.36,z*spacing,2.34,2.32,.028,z===1?iron:brass,holes,z);
+    else s.plaque(
       offsets[z] * scale,
       1.36,
       z * spacing,
@@ -388,6 +390,11 @@ export function plates(s, t, k) {
       "brass",
       holes,
     );
+  }
+  for(const sign of [-1,1]){
+    s.box(0,.12,spacing+sign*.47,3.0,.15,.105,iron);
+    s.rod([sign*1.30,.17,-.4],[sign*1.30,.17,.92],.045,brass);
+    s.box(sign*1.30,.12,.27,.13,.21,1.37,wood);
   }
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
