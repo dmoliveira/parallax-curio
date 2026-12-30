@@ -9,3 +9,10 @@
 - GitHub Pages deployment checks all scenes before publishing changes to main.
 
 This is the first interactive study edition. Motion and environmental processes are authored approximations. The gallery does not yet include puzzle scoring, calibrated physical simulation or Blender export.
+
+## v0.2.0 · Performance notebook
+
+- Searchable measurements for every drawer, with retained samples and per-drawer links.
+- Hosted Blood compiler and Chromium rendering benchmarks, with memory and timing recorded separately.
+- On-demand frame inspection in the gallery and a per-drawer clock for future editing sessions.
+- Thermal-aware, sequential measurement tools for macOS.

@@ -237,7 +237,9 @@
       <a href="./runs/blood-build-52689731484/repeat.time">Repeat build log</a>
     </p>
     <h2>Drawer measurements</h2>
-    <p>
+    <div class="views" aria-label="Measurement view"><button id="logic" aria-pressed="true">Scene &amp; Blood</button> <button id="renderer" aria-pressed="false">Browser rendering</button></div>
+    <p id="render-note" hidden>Each drawer ran in a fresh Chromium context on a hosted Linux runner using the SwiftShader software renderer. Frame time includes submitting the scene and waiting for a one-pixel readback. Values summarize five fixed poses. Draw counts and triangles come from the middle pose. The median of the 50 drawer medians was 30.9 ms. The Reflection Tailor was the slowest at 172.3 ms. It renders six extra views to build a live cube-map reflection. Canvas dimensions are recorded in the raw data.</p>
+    <p id="logic-note">
       Each drawer ran in its own Node process, with the real Blood WebAssembly
       functions and a lightweight substitute for Three.js. The median covers
       three fixed poses after one warm-up. Geometry counts and Blood calls below
@@ -297,6 +299,7 @@
       Future editing sessions can be timed per drawer in the repository.
     </p>
     <p>
+      <a href="./runs/render-52690239560/render.jsonl">Raw browser observations</a> ·
       <a href="./runs/baseline-v1/drawers.jsonl">Raw per-drawer observations</a>
       · <a href="./runs/baseline-v1/environment.json">Machine and versions</a> ·
       <a
@@ -321,13 +324,19 @@
         .map(JSON.parse)
         .map((d) => [d.id, d.previousWriteToThisWriteMs]),
     );
-    const median = (a) => a.toSorted((a, b) => a - b)[1];
+    const median = a => a.toSorted((a,b)=>a-b)[Math.floor(a.length/2)];
+    const browserRuns = new Map((await fetch("./runs/render-52690239560/render.jsonl").then(r=>r.text())).trim().split("\n").map(JSON.parse).map(d=>[d.id,d]));
     const data = raw
       .trim()
       .split("\n")
       .map(JSON.parse)
       .map((d) => ({
         ...d,
+        frame:median(browserRuns.get(d.id).samples.map(s=>s.syncedMs)),
+        submit:median(browserRuns.get(d.id).samples.map(s=>s.submitMs)),
+        lastView:browserRuns.get(d.id).samples[2],
+        browserHeap:browserRuns.get(d.id).heap.usedSize/1048576,
+        surface:browserRuns.get(d.id).canvas.join(" × "),
         wall: median(d.samples.map((s) => s.wallMs)) * 1000,
         cpu: median(d.samples.map((s) => s.cpuUs)),
         calls: Object.values(d.samples[1].calls).reduce((a, b) => a + b, 0),
@@ -348,6 +357,21 @@
       rows = document.querySelector("#rows");
     const peak = Math.max(...data.map((d) => d.wall)),
       search = document.querySelector("#search");
+    let rendering=false;
+    const head=document.querySelector('thead tr'),logicHead=head.innerHTML,logicOptions=order.innerHTML;
+    function switchView(next){
+      rendering=next;
+      document.querySelector('#logic').setAttribute('aria-pressed',!next);
+      document.querySelector('#renderer').setAttribute('aria-pressed',next);
+      document.querySelector('#logic-note').hidden=next;
+      document.querySelector('#render-note').hidden=!next;
+      head.innerHTML=next?['Drawer','Frame + sync ms','Submission ms','Draw calls','Triangles','Geometries','JS heap MiB','Canvas px'].map(s=>'<th>'+s+'</th>').join(''):logicHead;
+      order.innerHTML=next?'<option value="id">Drawer number</option><option value="frame">Frame time</option><option value="browserHeap">Browser heap</option>':logicOptions;
+      show()
+    }
+    document.querySelector('#logic').onclick=()=>switchView(false);
+    document.querySelector('#renderer').onclick=()=>switchView(true);
+    const peakFrame = Math.max(...data.map(d=>d.frame));
     function show() {
       rows.replaceChildren();
       const q = search.value.toLowerCase().trim();
@@ -364,7 +388,7 @@
         link.href = "../#" + d.id;
         link.textContent = d.id + " · " + d.title;
         row.insertCell().append(link);
-        for (const n of [
+        for (const n of rendering ? [d.frame.toFixed(2),d.submit.toFixed(2),d.lastView.drawCalls,d.lastView.triangles.toLocaleString(),d.lastView.geometries,d.browserHeap.toFixed(1),d.surface] : [
           d.wall.toFixed(1),
           d.cpu,
           (d.peakProcessRssKiB / 1024).toFixed(1),
@@ -381,7 +405,7 @@
         const bar = document.createElement("span");
         bar.className = "microbar";
         bar.innerHTML =
-          '<i style="width:' + Math.max(2, (100 * d.wall) / peak) + '%"></i>';
+          '<i style="width:' + Math.max(2, rendering ? 100*d.frame/peakFrame : (100 * d.wall) / peak) + '%"></i>';
         row.cells[1].prepend(bar);
       }
     }

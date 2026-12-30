@@ -32,9 +32,13 @@ Each record includes wall time, CPU time, primitive requests, calls to pose/radi
 
 For real rendering, open **Frame metrics** inside a drawer. Changing a parameter or turning the model updates the inspector from the existing draw. It reports CPU-side submission time, main-view draw calls and triangles, renderer geometry count, and WASM capacity. Rendering is asynchronous. Submission time cannot measure GPU completion or FPS. The main-view counters omit auxiliary reflection views. No extra render loop or continuous background profiler runs.
 
+### Baseline highlights
+
+The 50 Node worker processes peaked between 42.1 and 46.2 MiB RSS. Every instance exposed 17 WASM pages (1,114,112 bytes). The Two-Faced Sculpture took a median 1.19 ms to evaluate its scene rules with 5,492 Blood calls in the middle pose. Across five short batches, median call costs were 56.7 ns for pose, 44.1 ns for radius and 26.3 ns for carve. One pose batch reached 5,722 ns per call. The raw data retain that outlier. macOS reported fair thermal pressure at all 50 pre-worker checks.
+
 ## Original work and future timing
 
-The first production pass did not record an authoring start and stop for each drawer. Those fields remain null. We recovered preview completion timestamps from the original workspace using the successful browser-check order, verified the files against the release and computed the 49 consecutive intervals. They include navigation, rotation checks, WebGL rendering, encoding, disk writes and host scheduling. They exclude work before the first preview. [Original capture intervals](site/metrics/runs/original-capture.jsonl)
+The first production pass did not record an authoring start and stop for each drawer. Those fields remain null. We recovered preview completion timestamps from the original workspace using the successful browser-check order, verified the files against the release and computed the 49 consecutive intervals. They include navigation, rotation checks, WebGL rendering, encoding, disk writes and host scheduling. The first-to-last span was 129.45 seconds and the median interval was 2.10 seconds. They exclude work before the first preview. [Original capture intervals](site/metrics/runs/original-capture.jsonl)
 
 For future work, run these from the checkout. Stop the clock during interruptions. Multiple intervals can belong to one drawer. The log records UTC times, task descriptions and elapsed wall time. Review and commit the log with the work.
 
@@ -49,3 +53,9 @@ node scripts/work-time.mjs stop
 - Run `nice -n 15 node scripts/measure-kernel.mjs` for the three Blood exports. Save stdout under a new run directory.
 - Dispatch **Blood build metrics** on GitHub Actions to measure the compiler away from the workstation. Download and preserve the raw job artifact for comparisons.
 - For comparisons, hold the machine, Node/Blood versions, worker implementation, input parameters and power conditions constant. Preserve old runs. A change in host load can dominate microsecond measurements.
+
+## Browser render pass
+
+The **Browser rendering** table uses isolated Chromium contexts on a hosted Linux runner with SwiftShader. Each context opens the real exhibit, inspects the default view and runs one warm-up plus five timed slider changes. Each timed observation waits for a one-pixel WebGL readback. This includes CPU submission, completion in the software graphics stack, readback and synchronization. It does not predict frame rates on a visitor’s GPU. The render detail panel was enabled. JS heap is the observed CDP usedSize after the samples, without forced garbage collection. The raw data retain canvas dimensions, all five poses and resource counters. [Run and exact harness revision](https://github.com/dmoliveira/parallax-curio/actions/runs/52690239560) · [Raw browser measurements](site/metrics/runs/render-52690239560/render.jsonl)
+
+Across the 50 drawer medians, the middle value was 30.9 ms. The Reflection Tailor took 172.3 ms and generates six additional reflection views per draw. That makes it the first candidate for a matched test of reusing the reflection map when the scene is unchanged.
