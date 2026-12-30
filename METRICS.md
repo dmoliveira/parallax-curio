@@ -2,6 +2,14 @@
 
 [Open the searchable drawer report](https://dmoliveira.github.io/parallax-curio/metrics/). The downloadable records retain the individual observations. A drawer number links each observation to its exhibit.
 
+## v0.4.0 workshop review
+
+Across 50 drawers, the median synchronized frame was 186.8 ms, compared with 295.3 ms in the matched v0.3 run. 48 drawers were faster. The Orchard Calendar took 25.8 ms longer, and the coral study took 2.6 ms longer. Portrait in Pinholes measured 177.7 ms versus 1459.7 ms. Each edition has 250 measured frames. A second matched run covers the three drawers revised after visual inspection.
+
+Drawers 8, 27 and 28 were remeasured beside their v0.3 counterparts after a final visual pass. [Three-drawer rerun](https://github.com/dmoliveira/parallax-curio/actions/runs/52700300584). Each final browser check exercised the three edits, inspection, wireframe, pinning, the named example, zoom, and reset. The candidate’s verification clock includes these additional interactions. The camera and geometry changes are both included in the frame comparison. Kernel, compiler and library startup values are carried forward from v0.3 because the deployed binary and dependencies are identical. [Frame observations](site/metrics/runs/render-v4) · [Local scene workers](site/metrics/runs/workshop-v4) · [Hosted browser check](https://github.com/dmoliveira/parallax-curio/actions/runs/52699422049)
+
+The [mobile inspection test](https://github.com/dmoliveira/parallax-curio/actions/runs/52700907358) checked a 390-pixel viewport, pinned result text, registration camera and reset. [Captured projection](docs/pinhole-registration.png)
+
 ## v0.3.0 workshop measurements
 
 The published Blood 0.0.27 module came from the measured Linux build. Its first compile took **14.18 s** at **1,286,184 KiB peak RSS**. Repeating the unchanged build took **0.05 s** at **68,264 KiB peak RSS**. The resulting file occupies **5,620 bytes**. Compiler RSS covers the build process, including standard-library work. The toolchain does not break that cost down by library. [Build environment and raw logs](site/metrics/runs/build-52695890644)

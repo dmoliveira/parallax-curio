@@ -4,7 +4,7 @@
 
 ![Illustrated cabinet of ceramic, brass, paper and stone miniatures](site/assets/cabinet.jpg)
 
-Fifty browser-based miniatures about shape, mechanisms, material and time. Fold a lamp, scrub a theater crank, or rotate a carved volume until a second silhouette appears. Every drawer has a direct link, three editable parameters, a reversible timeline, an inspection mode and a result you can pin for comparison.
+Fifty browser-based miniatures about shape, mechanisms, material and time. Fold a lamp, scrub a theater crank, or rotate a carved volume until a second silhouette appears. Every drawer has a direct link, three editable parameters, a reversible timeline, an inspection mode and a result you can pin for comparison. Each workshop opens with a camera angle chosen for the model. Its named example moves the controls to a second editable state.
 
 ## 🔍 Three drawers to start with
 

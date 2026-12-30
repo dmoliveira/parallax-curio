@@ -42,8 +42,8 @@ assert.equal(
 console.log(
   "Verified historical capture, Blood and render records for all 50 drawers.",
 );
-for (const label of ["current", "reference"]) {
-  for (const d of table("render-v3/" + label + ".jsonl")) {
+for (const edition of [3,4]) for (const label of ["current", "reference"]) {
+  for (const d of table("render-v"+edition+"/" + label + ".jsonl")) {
     assert.deepEqual(d.canvas, [640, 480]);
     assert.equal(d.samples.length, 5);
     assert(d.verificationMs > 0 && d.heap.usedSize > 0);
@@ -55,14 +55,14 @@ for (const label of ["current", "reference"]) {
           s.syncedMs >= 0,
       );
     }
-    if (label === "current")
+    if (edition===4 && label === "current")
       assert.equal(
         d.previewBytes,
         fs.statSync(new URL("../../thumbs/" + d.id + ".webp", dir)).size,
       );
   }
 }
-for (const d of table("workshop-v3/drawers.jsonl")) {
+for (const edition of [3,4]) for (const d of table("workshop-v"+edition+"/drawers.jsonl")) {
   assert.equal(d.samples.length, 3);
   assert(
     d.initMs >= 0 && d.firstEvaluation.wallMs >= 0 && d.peakProcessRssKiB > 0,

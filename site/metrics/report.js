@@ -13,10 +13,11 @@ async function load(path) {
       .map((d) => [d.id, d]),
   );
 }
+const edition=document.documentElement.dataset.edition || "3";
 const columns = {
   render: [
     ["frame", "Frame + sync ms", 1],
-    ["old", "v0.2 ms", 1],
+    ["old", edition==="4" ? "v0.3 ms" : "v0.2 ms", 1],
     ["change", "Difference ms", 1],
     ["submit", "Submission ms", 2],
     ["tri", "Triangles", 0],
@@ -44,15 +45,15 @@ const descriptions = {
     "Fresh Chromium contexts with SwiftShader. Frame and submission times are medians across five fixed poses. Geometry counts use the middle pose.",
   logic:
     "Each worker constructs the scene with the shipped Blood kernel and a counting graphics adapter. Three poses follow the first evaluation. Blood calls and geometry requests use the middle pose.",
-  checks:
+  checks: edition==="4" ? "Each browser check exercises the three edits, inspection view, wireframe, pinned measurement, named example, zoom and reset before capturing the preview." :
     "Checks include each drawer’s editable controls, inspection mode, wireframe, pin, reset, and a capture from its opening pose.",
 };
 try {
   const [current, reference, local] = await Promise.all(
     [
-      "render-v3/current.jsonl",
-      "render-v3/reference.jsonl",
-      "workshop-v3/drawers.jsonl",
+      `render-v${edition}/current.jsonl`,
+      `render-v${edition}/reference.jsonl`,
+      `workshop-v${edition}/drawers.jsonl`,
     ].map(load),
   );
   const data = exhibits.map((e) => {

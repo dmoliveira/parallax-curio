@@ -1,0 +1,30 @@
+{
+  "run": "https://github.com/dmoliveira/parallax-curio/actions/runs/52699422049",
+  "source": "210608b",
+  "reference": "v0.3.0",
+  "runner": "ubuntu-24.04",
+  "chromium": "141.0.7390.37",
+  "playwright": "1.56.1",
+  "renderer": "SwiftShader",
+  "canvas": [
+    640,
+    480
+  ],
+  "deviceScaleFactor": 1,
+  "poses": [
+    0.05,
+    0.25,
+    0.45,
+    0.65,
+    0.95
+  ],
+  "warmupPose": 0.45,
+  "method": "Read one pixel to synchronize WebGL work before and after each timed update; sequential fresh browser contexts on the same runner.",
+  "detailRun": "https://github.com/dmoliveira/parallax-curio/actions/runs/52700300584",
+  "detailSource": "a0170fc",
+  "detailDrawers": [
+    8,
+    27,
+    28
+  ]
+}

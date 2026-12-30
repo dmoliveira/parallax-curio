@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.4.0 · A closer look
+
+- Fifty composed opening views and fifty named, editable examples. Pin a result, change the scene and compare its measurement with the pinned image.
+- The flat-pattern moth carries ink across its moving pleats, the climbing plant has a mounted lamp, and the avalanche exposes its rock strata. The orchard changes leaf cover, blossom and fruit through the year, and coral branches finish in clustered polyps.
+- The pinhole inspection uses parallel sightlines across three punched masks. Wireframe reveals the aperture geometry.
+- Zoom works in orbit and inspection views. Reset restores the opening camera, controls and solid rendering. The next and previous links show their destination titles.
+- The performance notebook compares this release with v0.3 on the same hosted software renderer.
+
 ## v0.3.0 · Working miniatures
 
 - Each of the fifty drawers has three editing controls, a visitor task, an inspection mode and a result to pin and compare.

@@ -1,0 +1,20 @@
+{
+  "started": "2026-12-30T07:01:45.127Z",
+  "sceneAndKernel": "3e9fd74581dc845e9f98d5da04c13116fcddb867 4bd718b11abb2cd8cd172d2e94da3e5230c0f75c",
+  "workshopSource": "1d9483ef034591c8045e8f16cb96c803cfce1514eeb15d27983d3bf6609f03bf",
+  "node": "v26.15.1",
+  "cpu": "Apple M5 Pro",
+  "platform": "darwin",
+  "osRelease": "25.4.0",
+  "arch": "arm64",
+  "hostRamBytes": 68719476736,
+  "logicalCpus": 18,
+  "blood": "0.0.27",
+  "three": "0.180.0",
+  "detailDrawers": [
+    8,
+    27,
+    28
+  ],
+  "detailEnvironment": "../workshop-v4-detail/environment.json"
+}
