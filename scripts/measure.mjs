@@ -65,7 +65,8 @@ const done = new Set(
         .map((l) => JSON.parse(l).id)
     : [],
 );
-for (const entry of exhibits) {
+const requested = (process.argv[3] || "").split(",").filter(Boolean).map(Number);
+for (const entry of exhibits.filter(e=>!requested.length||requested.includes(e.id))) {
   if (done.has(entry.id)) continue;
   const state = exec("osascript", [
     "-l",

@@ -105,6 +105,24 @@ const fs = require("node:fs");
           "results/" + label + "/" + entry.id + ".webp",
           Buffer.from(cover, "base64"),
         );
+        if(label==="current" && entry.id===38) {
+          await page.setViewportSize({width:390,height:844});
+          const vp=page.locator(".viewport");
+          await vp.evaluate(el=>el.style.setProperty("width","100%","important"));
+          await page.evaluate(()=>window.dispatchEvent(new Event("resize")));
+          await page.locator("#example").click();
+          if(!await page.locator("#left").isDisabled())throw Error("Registration camera unlocked");
+          if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("Mobile overflow");
+          await page.locator("#pin").click();
+          if(await page.locator("#pin-note").textContent()!==await page.locator("#observation").textContent())throw Error("Pinned measurement changed");
+          await page.locator("#dismiss").click();
+          await vp.screenshot({path:"results/"+label+"/mobile-registration.png"});
+          await page.locator("#reset").click();
+          if(await page.locator("#left").isDisabled())throw Error("Orbit stayed locked");
+          await page.setViewportSize({width:1100,height:740});
+          await vp.evaluate(el=>el.style.setProperty("width","640px","important"));
+          await page.evaluate(()=>window.dispatchEvent(new Event("resize")));
+        }
         if (errors.length) throw Error(errors.join("; "));
         const canvas = await page
           .locator("canvas")
