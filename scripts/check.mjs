@@ -20,6 +20,7 @@ for (const entry of exhibits) {
     return { rotation: {}, material: {} };
   };
   const stage = {
+    view:()=>{},turned:shape,plaque:shape,skin:shape,radius,
     box: shape,
     ball: shape,
     rod: shape,
@@ -32,7 +33,11 @@ for (const entry of exhibits) {
     light: { position: { set() {} } },
   };
   for (const t of [0, 0.45, 1])
-    for (const k of [0, 0.5, 1]) exhibit(entry.id, t, k, stage);
+    for (const k of [0, 0.5, 1]) {
+      const result=exhibit(entry.id,t,k,{...stage,controls:{b:k,c:1-k,mode:k!==.5}});
+      assert.equal(typeof result,"string",entry.title);
+      assert(!/NaN|Infinity/.test(result),entry.title);
+    }
   assert(primitives > 0, entry.title);
   assert(
     fs.statSync(

@@ -213,3 +213,5 @@ button[aria-pressed="true"] {
 #metrics{margin:16px 0;font-size:14px}
 #metrics summary{cursor:pointer;font-weight:600}
 #reading{display:block;padding:10px 0;line-height:1.7;color:#476252;font-variant-numeric:tabular-nums}
+
+#inspect{margin-top:14px}#observation{display:block;margin:12px 0;padding:10px 12px;border-left:3px solid #b99762;background:#f5f2e9;font-size:13px;font-variant-numeric:tabular-nums}

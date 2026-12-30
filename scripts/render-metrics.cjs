@@ -4,12 +4,15 @@ const fs=require('node:fs')
 ;(async()=>{
  const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
  try{
-  const {exhibits}=await import('../site/catalog.js')
+  const {exhibits}=await import('../site/catalog.js');const base=process.env.CURIO_URL||'http://127.0.0.1:8090';const label=process.env.CURIO_VARIANT||'current';fs.mkdirSync('results/'+label,{recursive:true})
   for(const entry of exhibits){
    const context=await browser.newContext({viewport:{width:1100,height:740},deviceScaleFactor:1})
    try{
     const page=await context.newPage()
-    await page.goto('http://127.0.0.1:8090/#'+entry.id)
+    const begun=Date.now();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base+'/#'+entry.id);
+    await page.addStyleTag({content:'.viewport{height:480px!important;min-height:480px!important;width:640px!important;align-self:start}'});
+    await page.evaluate(()=>window.dispatchEvent(new Event('resize')))
     await page.waitForSelector('canvas[data-exhibit="'+entry.id+'"]')
     await page.locator('#metrics').evaluate(el=>el.open=true)
     const samples=await page.evaluate(()=>{
@@ -30,8 +33,16 @@ const fs=require('node:fs')
     })
     const cdp=await context.newCDPSession(page)
     const heap=await cdp.send('Runtime.getHeapUsage')
+    if(label==='current'){
+      await page.locator('#inspect').click();await page.locator('#wire').click();
+      const text=await page.locator('#observation').textContent();if(!text||/NaN|Infinity/.test(text))throw Error(entry.title+' invalid observation')
+      await page.locator('#wire').click();await page.locator('#inspect').click()
+    }
+    const cover=await page.evaluate(()=>{const slider=document.querySelector('#time');slider.value=450;slider.dispatchEvent(new Event('input'));const c=document.querySelector('canvas'),preview=document.createElement('canvas');preview.width=480;preview.height=360;preview.getContext('2d').drawImage(c,0,0,480,360);return preview.toDataURL('image/webp',.91).split(',')[1]})
+    fs.writeFileSync('results/'+label+'/'+entry.id+'.webp',Buffer.from(cover,'base64'))
+    if(errors.length)throw Error(errors.join('; '))
     const canvas=await page.locator('canvas').first().evaluate(c=>[c.width,c.height])
-    fs.appendFileSync('results/render.jsonl',JSON.stringify({id:entry.id,chromium:browser.version(),canvas,heap,samples})+'\n')
+    fs.appendFileSync('results/'+label+'/render.jsonl',JSON.stringify({id:entry.id,chromium:browser.version(),canvas,heap,samples,verificationMs:Date.now()-begun})+'\n')
    }finally{await context.close()}
   }
  }finally{await browser.close()}

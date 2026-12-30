@@ -1,4 +1,5 @@
 import { exhibits } from "./catalog.js";
+import {drawers} from "./workshop/drawers.js";
 import { stage } from "./stage.js";
 const $ = (id) => document.getElementById(id),
   canvas = document.querySelector("canvas");
@@ -34,7 +35,10 @@ $("metrics").ontoggle = reportFrame;
 function draw() {
   if (!engine || !active) return;
   const start = performance.now();
-  engine.draw(active.id, +$("time").value / 1000, +$("value").value / 100);
+  const observation=engine.draw(active.id,+$("time").value/1000,+$("value").value/100,{
+    b:+$("edit-b").value/100,c:+$("edit-c").value/100,mode:$("inspect").getAttribute("aria-pressed")==="true"
+  });
+  $("observation").textContent=observation;
   lastSubmitMs = performance.now() - start;
   reportFrame();
 }
@@ -56,6 +60,9 @@ async function route() {
   $("desc").textContent = e.description;
   $("number").textContent = "DRAWER " + String(e.id).padStart(2, "0") + " / 50";
   $("knob").textContent = e.parameter;
+  const spec=drawers[e.id];$("b-name").textContent=spec.b;$("c-name").textContent=spec.c;
+  $("edit-b").value=$("edit-c").value=50;$("inspect").textContent=spec.mode;
+  $("inspect").setAttribute("aria-pressed","false");
   $("prev").href = "#" + exhibits[(i + 49) % 50].id;
   $("next").href = "#" + exhibits[(i + 1) % 50].id;
   $("time").value = 450;
@@ -75,6 +82,8 @@ async function route() {
     console.error(err);
   }
 }
+$("inspect").onclick=()=>{$("inspect").setAttribute("aria-pressed",$("inspect").getAttribute("aria-pressed")!=="true");draw()};
+$("edit-b").oninput=$("edit-c").oninput=draw;
 $("search").oninput = cards;
 $("time").oninput = $("value").oninput = draw;
 canvas.addEventListener("orbit", draw);

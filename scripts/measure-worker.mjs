@@ -14,9 +14,9 @@ const initMs = performance.now() - start;
 const wasm = instance.exports;
 const noop = () => {};
 const object = { rotation: {}, material: {} };
-const stage = { root: { rotation: {} }, light: { position: { set: noop } } };
+const stage = {view:noop, root: { rotation: {} }, light: { position: { set: noop } } };
 let shapes, calls;
-for (const name of ["rod", "box", "ring", "wedge", "ball"])
+for (const name of ["rod", "box", "ring", "wedge", "ball","turned","skin","plaque"])
   stage[name] = () => {
     shapes++;
     return object;

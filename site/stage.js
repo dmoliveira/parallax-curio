@@ -1,4 +1,7 @@
 import * as T from "./assets/three.module.min.js";
+import {lightTent} from "./workshop/studio.js";
+import { studioTools } from "./workshop/geometry.js";
+import { vesselRadius } from "./workshop/ceramics.js";
 import { exhibit } from "./scenes.js";
 export async function stage(canvas) {
   const { instance } = await WebAssembly.instantiate(
@@ -17,7 +20,15 @@ export async function stage(canvas) {
     camera = new T.PerspectiveCamera(34, 1, 0.02, 80);
   scene.background = new T.Color(0xe9e4d9);
   scene.add(root);
-  scene.add(new T.HemisphereLight(0xfff6df, 0x90877d, 2.2));
+  lightTent(renderer,scene);
+  const studio=studioTools(root);
+  let currentId=0, controls={k:.48,b:.5,c:.5,mode:false};
+  const rimLight=new T.DirectionalLight(0xffdfae,1.65);rimLight.position.set(-3,4,-3);scene.add(rimLight);
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  lightSetup();
+  function lightSetup(){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;}
+
+  scene.add(new T.HemisphereLight(0xfff6df, 0x6f6962, 1.55));
   const light = new T.DirectionalLight(0xffe5c1, 3);
   scene.add(light);
   light.castShadow = true;
@@ -58,6 +69,9 @@ export async function stage(canvas) {
     if (!group) {
       group = { geometry: geos[key], material: material.clone(), matrices: [] };
       group.material.color.setHex(c);
+      if([0xc1975d,0xa28052,0xc59a53,0xb78b54].includes(c)){group.material.metalness=.63;group.material.roughness=.29}
+      if([0x393e42,0x373636].includes(c)){group.material.metalness=.45;group.material.roughness=.39}
+
       batches.set(key + ":" + c, group);
     }
     obj.position.set(x, y, z);
@@ -93,14 +107,16 @@ export async function stage(canvas) {
     return m;
   }
   const vessels = [];
-  function lathe(x, z, k, c, scale = 1, distort) {
+  function lathe(x,z,k,c,scale=1,distort) {
+    const pot=currentId===3,params=x<0?controls:{k,b:.5,c:.5};
+    const profile=h=>pot?vesselRadius(radius,h,params):radius(h,k);
     flush();
     const pts = [];
     for (let j = 0; j <= 40; j++) {
       let h = j / 40;
-      pts.push(new T.Vector2(radius(h, k), h * 2.3));
+      pts.push(new T.Vector2(profile(h), h * 2.3));
     }
-    pts.push(new T.Vector2(radius(1, k) - 0.055, 2.3));
+    pts.push(new T.Vector2(profile(1) - 0.055, 2.3));
     for (let i = 40; i >= 0; i--)
       pts.push(new T.Vector2(pts[i].x - 0.055, 0.06 + (i / 40) * 2.2));
     let g = new T.LatheGeometry(pts, 64);
@@ -114,10 +130,12 @@ export async function stage(canvas) {
       }
       g.computeVertexNormals();
     }
+    if(pot){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,Math.min(1,g.attributes.position.getY(i)/2.3))}
     let m = new T.Mesh(
       g,
       new T.MeshStandardMaterial({
-        color: c,
+        color: pot&&x<0?0xffffff:c,
+        map:pot&&x<0?studio.glaze:null,
         roughness: 0.24,
         wireframe: wire,
       }),
@@ -142,7 +160,8 @@ export async function stage(canvas) {
   }
   let reflection;
   let width = 0, heightPixels = 0;
-  function draw(id, t, k) {
+  function draw(id,t,k,extra={}) {
+    currentId=id;controls={k,b:.5,c:.5,mode:false,...extra};studio.clear(wire);
     while (vessels.length) {
       let m = vessels.pop();
       root.remove(m);
@@ -161,8 +180,8 @@ export async function stage(canvas) {
       } else if(id===3){
         for(const [cx,param] of [[66,k],[198,.34]]){
           ctx.beginPath();
-          for(let i=0;i<=80;i++){let h=i/80;ctx.lineTo(cx+radius(h,param)*24,83-76*h)}
-          for(let i=80;i>=0;i--){let h=i/80;ctx.lineTo(cx-radius(h,param)*24,83-76*h)}
+          for(let i=0;i<=80;i++){let h=i/80;ctx.lineTo(cx+vesselRadius(radius,h,cx===66?controls:{k:param,b:.5,c:.5})*24,83-76*h)}
+          for(let i=80;i>=0;i--){let h=i/80;ctx.lineTo(cx-vesselRadius(radius,h,cx===66?controls:{k:param,b:.5,c:.5})*24,83-76*h)}
           ctx.closePath();ctx.stroke()
         }
       } else {
@@ -179,7 +198,9 @@ export async function stage(canvas) {
     }
     light.position.set(3, 6, 4);
     root.rotation.set(0, 0, 0);
-    exhibit(id, t, k, {
+    let shot;const observation=exhibit(id, t, k, {
+      view:(eye,target)=>{shot={eye,target}},
+      ...studio,controls,radius,
       box,
       ball,
       rod,
@@ -243,8 +264,10 @@ export async function stage(canvas) {
         dist * Math.cos(angle) * Math.cos(height),
       );
       camera.lookAt(0, 1.15, 0);
+      if(shot){camera.position.fromArray(shot.eye);camera.lookAt(...shot.target)}
       renderer.render(scene, camera);
     }
+    return observation
   }
   let previous;
   canvas.onpointerdown = (e) => {
