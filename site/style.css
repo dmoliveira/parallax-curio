@@ -221,3 +221,9 @@ button[aria-pressed="true"] {
 #pinned figcaption{display:flex;align-items:center;justify-content:space-between;padding:2px 7px;font-size:11px}
 #pinned button{border:0;background:transparent;padding:2px 5px;font-size:16px}
 #study.editable{pointer-events:auto;touch-action:none;cursor:ew-resize;width:min(200px,48%);height:auto;aspect-ratio:270/110}
+.collection-section{display:inline-flex;align-items:center;gap:.6rem;margin-top:12px}
+.collection-section select{padding:8px 11px;border:1px solid #aaa498;background:#fffdf8;border-radius:4px;color:inherit;font:inherit}
+#detail aside{padding:clamp(18px,2.6vw,42px)}
+#detail aside h1{margin:12px 0}
+#detail .task{margin:12px 0 20px}
+@media(min-width:721px){.viewport{position:sticky;top:8px;align-self:start;height:clamp(460px,74vh,760px)}.layout{background:linear-gradient(90deg,#dfddce 0 64%,#fffdf7 64%)}.layout aside{background:#fffdf7}}

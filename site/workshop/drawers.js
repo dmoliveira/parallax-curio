@@ -73,7 +73,7 @@ export const drawers = Object.fromEntries(
       "View transmitted mask",
     ],
     [39, I.glass, "Window offset", "Pane pattern", "Overlay noon mosaic"],
-    [40, sculpture, "Beak length", "Rear paw cut", "Show third projection"],
+    [40, sculpture, "Beak length", "Rear paw cut", "Enter projection booth"],
     [
       41,
       S.steps,

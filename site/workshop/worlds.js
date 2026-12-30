@@ -33,6 +33,24 @@ function ground(s, f, color = green, dx = 4, dz = 2.5) {
     },
     color,
   );
+  for (const [x0, z0, x1, z1, n] of [
+    [-dx / 2, -dz / 2, dx / 2, -dz / 2, 32],
+    [dx / 2, -dz / 2, dx / 2, dz / 2, 21],
+    [dx / 2, dz / 2, -dx / 2, dz / 2, 32],
+    [-dx / 2, dz / 2, -dx / 2, -dz / 2, 21],
+  ]) {
+    gridSurface(
+      s,
+      n,
+      1,
+      (u, v) => {
+        const x = x0 + (x1 - x0) * u,
+          z = z0 + (z1 - z0) * u;
+        return [x, 0.012 + v * (f(x, z) - 0.012), z];
+      },
+      0x695241,
+    );
+  }
 }
 export function winters(s, t, k) {
   const q = s.controls,
@@ -168,6 +186,13 @@ export function paint(s, t, k) {
     cy = 0.46 + q.c * 1.25,
     rad = 0.14 + 1.55 * t;
   let exposed = [0, 0, 0, 0];
+  const sign = [
+    "111011101110111",
+    "100010101000100",
+    "111011101110110",
+    "001010101000100",
+    "111010101110111",
+  ];
   for (let j = 0; j < 12; j++)
     for (let i = 0; i < 19; i++) {
       let x = (i - 9) * 0.17,
@@ -180,7 +205,7 @@ export function paint(s, t, k) {
           layer === 0
             ? 0x879f88
             : layer === 1
-              ? (i + j) % 5 === 0
+              ? sign[8 - j]?.[i - 2] === "1"
                 ? white
                 : blue
               : layer === 2
@@ -379,14 +404,15 @@ export function kiln(s, t, k) {
     shrink = 1 - 0.18 * heat,
     warp = heat * (0.02 + 0.19 * q.b),
     markH = 0.4 + q.c * 0.9;
-  s.lathe(
-    0,
-    0,
-    0.38,
-    0x995c43,
-    shrink,
-    (h, a) => 1 + warp * h * Math.sin(a * 3 + 0.4),
-  );
+  s.lathe(0, 0, 0.38, 0x995c43, shrink, (h, a) => {
+    const angle = Math.atan2(Math.cos(a), Math.sin(a)),
+      line = markH + 0.22 * Math.abs(angle / 0.52);
+    const notch =
+      Math.abs(angle) < 0.26
+        ? 0.035 * Math.exp(-(((h * 2.3 * shrink - line) / 0.038) ** 2))
+        : 0;
+    return 1 + warp * h * Math.sin(a * 3 + 0.4) - notch;
+  });
   const r = (h, a) =>
     s.radius(h, 0.38) * shrink * (1 + warp * h * Math.sin(a * 3 + 0.4));
   let pts = [];
@@ -415,14 +441,47 @@ export function ice(s, t, k) {
     eruption = Math.round(k * 39),
     second = Math.round(q.b * 39),
     depth = Math.round(t * 39);
-  s.wedge(-1.0, 0.57, -0.4, 0.96, 1.12, wood);
-  s.wedge(-1.0, 1.02, -0.4, 0.29, 0.34, white);
+  gridSurface(
+    s,
+    36,
+    16,
+    (u, v) => {
+      const a = u * tau,
+        r = v * (0.93 + 0.13 * Math.sin(a * 3 + 0.5) + 0.08 * Math.sin(a * 5)),
+        h =
+          0.08 +
+          Math.pow(1 - v, 1.35) * 1.32 -
+          0.31 * Math.exp((-v * v) / 0.013);
+      return [-0.95 + Math.cos(a) * r, h, -0.2 + Math.sin(a) * r];
+    },
+    wood,
+  );
+  s.ring(-0.95, 1.07, -0.2, 0.115, 0.035, iron, true);
+  if (depth === eruption || depth === second)
+    for (let i = 0; i < 10; i++) {
+      const a = i * 2.4;
+      s.ball(
+        -0.95 + 0.12 * Math.cos(a),
+        1.22 + i * 0.075,
+        -0.2 + 0.1 * Math.sin(a),
+        0.07 + i * 0.009,
+        0.09,
+        0.08,
+        iron,
+      );
+    }
+  const heights = Array.from(
+      { length: 40 },
+      (_, i) => 0.05 + 0.011 * Math.sin(i * (0.3 + q.c)) + 0.008,
+    ),
+    levels = [0.1];
+  for (const h of heights) levels.push(levels.at(-1) + h);
   for (let i = 0; i <= depth; i++) {
     const ash = i === eruption || i === second;
     const h = 0.05 + 0.011 * Math.sin(i * (0.3 + q.c));
     s.turned(
       0.77,
-      0.1 + i * 0.061,
+      levels[i],
       0,
       [
         [0.28, 0],
@@ -438,7 +497,7 @@ export function ice(s, t, k) {
   if (q.mode)
     for (const i of [eruption, second])
       if (i <= depth)
-        s.ring(0.77, 0.13 + i * 0.061, 0, 0.318, 0.014, brass, true);
+        s.ring(0.77, levels[i] + 0.03, 0, 0.318, 0.014, brass, true);
   return (
     "Core through year " +
     (1980 + depth) +

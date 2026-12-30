@@ -1,9 +1,9 @@
 import { clamp, gridSurface, path, white, brass } from "./common.js";
-let cache;
+const cache=new Map();
 // Four-face flux limiter bounds outgoing mass in each deterministic relaxation step.
 export function snowRun(k, b, c, flux) {
   const key = [k, b, c].join("/");
-  if (cache?.key === key) return cache;
+  if(cache.has(key))return cache.get(key);
   const nx = 32,
     nz = 18,
     N = nx * nz,
@@ -60,7 +60,7 @@ export function snowRun(k, b, c, flux) {
       for (let n = 0; n < N; n++) stock[n] += dt[n];
     }
   }
-  return (cache = { key, nx, nz, bed, frames, mass0 });
+  const sim={key,nx,nz,bed,frames,mass0};if(cache.size>=2)cache.delete(cache.keys().next().value);cache.set(key,sim);return sim;
 }
 export function avalanche(s, t, k) {
   const q = s.controls,

@@ -42,6 +42,13 @@ export async function stage(canvas) {
   light.castShadow = true;
   light.shadow.mapSize.set(1024, 1024);
   light.shadow.normalBias = 0.025;
+  const screenMaterial=new T.MeshStandardMaterial({color:0xf5eacc,roughness:.96,side:T.DoubleSide});
+  const rearScreen=new T.Mesh(new T.PlaneGeometry(3.3,3.35),screenMaterial);
+  rearScreen.position.set(0,1.67,-1.36);rearScreen.receiveShadow=true;
+  const sideScreen=rearScreen.clone();sideScreen.rotation.y=Math.PI/2;sideScreen.position.set(-1.68,1.67,0);
+  scene.add(rearScreen,sideScreen,light.target,rimLight.target);
+  const secondProjector=new T.DirectionalLight(0xf6ece0,2.0);secondProjector.position.set(5,1.6,0);secondProjector.target.position.set(0,1.6,0);secondProjector.castShadow=true;secondProjector.shadow.mapSize.set(512,512);
+  scene.add(secondProjector,secondProjector.target);
   const floor = new T.Mesh(
     new T.PlaneGeometry(100, 100),
     new T.MeshStandardMaterial({ color: 0xe1daca }),
@@ -340,7 +347,10 @@ export async function stage(canvas) {
           102,
         );
       }
-      light.position.set(3, 6, 4);
+      const booth=id===40&&extra.mode;
+      rearScreen.visible=sideScreen.visible=secondProjector.visible=booth;
+      light.position.set(booth?0:3,booth?1.6:6,booth?5:4);
+      light.target.position.set(0,booth?1.6:0,0);
       root.rotation.set(0, 0, 0);
       shot = undefined;
       observation = exhibit(id, t, k, {

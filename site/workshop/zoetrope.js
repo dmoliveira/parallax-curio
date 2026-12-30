@@ -26,7 +26,7 @@ export function zoetrope(s, t, k) {
       tx = -dz,
       tz = dx,
       step = (i / 12) * tau;
-    const lift = 0.28 * Math.max(0, Math.sin(step)),
+    const jump=Math.max(0,Math.sin(step)),lift=.42*jump,
       bend = (i === selected ? q.c - 0.5 : 0) * 1.3;
     const P = (u, y, r = 0) => [
       dx * (1.44 + r) + tx * u,
@@ -41,10 +41,10 @@ export function zoetrope(s, t, k) {
     joint(head, 0.13, 0xb48760);
     for (const d of [-1, 1]) {
       const f = Math.sin(step) * d * (0.22 + 0.18 * k),
-        knee = P(f, 0.33 + Math.max(0, f) * 0.4, d * 0.075),
+        knee = P(f+.14*jump, 0.33 + Math.max(0, f) * 0.4+.22*jump, d * 0.075),
         foot = P(
           f * 0.8 - 0.13,
-          0.06 + Math.abs(f) * 0.35 + (d === 1 ? bend * 0.16 : 0),
+          0.06 + .24*jump + Math.abs(f) * 0.35 + (d === 1 ? bend * 0.16 : 0),
           d * 0.075,
         );
       rod(hip, knee, 0.07, 0x995941);
@@ -60,12 +60,15 @@ export function zoetrope(s, t, k) {
   for (let i = 0; i < 12; i++) {
     const b = a + (i * tau) / 12;
     if (!q.mode || i === phase) figure(b, i);
-    const x = 1.75 * Math.cos(b),
-      z = 1.75 * Math.sin(b);
+    const x = 1.45 * Math.cos(b),
+      z = 1.45 * Math.sin(b);
+    if(i>0&&i<6){
     const hurdle = box(x, 0.5, z, 0.3, 0.045, 0.055, 0xb78b54);
     hurdle.rotation.y = -b;
     rod([x, 0.21, z], [x, 0.5, z], 0.025, 0x875c38);
+    }
   }
+  if(q.mode)s.view([3.8,1.68,1.0],[1.44,1.02,0]);
   return (
     "Shutter frame " + (phase + 1) + " / 12 · editing pose " + (selected + 1)
   );

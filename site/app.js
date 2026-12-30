@@ -2,7 +2,7 @@ import { openingPose } from "./workshop/views.js";
 import { exhibits } from "./catalog.js";
 import { briefs } from "./workshop/briefs.js";
 import { drawers } from "./workshop/drawers.js";
-import { stage } from "./stage.js";
+
 const $ = (id) => document.getElementById(id),
   canvas = document.querySelector("canvas");
 let engine,
@@ -14,7 +14,8 @@ let engine,
   timer = 0;
 function cards() {
   const q = $("search").value.toLowerCase();
-  const matches = exhibits.filter((e) =>
+  const section=$("section").value;
+  const matches = exhibits.filter((e) => (section===""||Math.floor((e.id-1)/10)===Number(section)) &&
     (e.title + " " + e.description).toLowerCase().includes(q),
   );
   $("cards").innerHTML =
@@ -113,7 +114,7 @@ async function route() {
     anchor = remembered.anchor;
   }
   try {
-    engine = await (ready ??= stage(canvas));
+    engine = await (ready ??= import("./stage.js").then(m=>m.stage(canvas)));
     if (active !== e) return;
     engine.clear();
     engine.reset();
@@ -122,6 +123,7 @@ async function route() {
     draw();
     canvas.dataset.exhibit = e.id;
   } catch (err) {
+    ready=undefined;
     $("status").textContent =
       "The miniature needs WebGL 2 and WebAssembly. " + err.message;
     console.error(err);
@@ -159,19 +161,20 @@ $("inspect").onclick = () => {
   draw();
 };
 $("edit-b").oninput = $("edit-c").oninput = draw;
+$("section").onchange=cards;
 $("search").oninput = cards;
 $("time").oninput = $("value").oninput = draw;
 canvas.addEventListener("orbit", draw);
 $("left").onclick = () => {
-  engine.rotate(-Math.PI / 4);
+  if(!engine)return;engine.rotate(-Math.PI / 4);
   draw();
 };
 $("right").onclick = () => {
-  engine.rotate(Math.PI / 4);
+  if(!engine)return;engine.rotate(Math.PI / 4);
   draw();
 };
 $("wire").onclick = () => {
-  engine.wire((wire = !wire));
+  if(!engine)return;engine.wire((wire = !wire));
   $("wire").setAttribute("aria-pressed", wire);
   draw();
 };

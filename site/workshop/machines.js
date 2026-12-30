@@ -203,9 +203,11 @@ export function tram(s, t, k) {
     green,
   );
   if (q.mode) s.box(1.4, arch, 0, 0.95, 0.014, 1.5, red);
-  return x > 0.55
-    ? "Tunnel clearance " + ((arch - h - 0.12) * 100).toFixed(1) + " cm"
-    : "Canopy deployed " + Math.round(open * 100) + "%";
+  const entry=(1.4-.325-.58+2)/4;
+  const atEntry=.90+(1-clamp((entry-q.b*.65)/.22))*(.30+k*.72)+.12;
+  const gap=arch-atEntry;
+  return 'At tunnel entry · '+(gap<0?'first clip at '+(entry*100).toFixed(1)+'%':'clear')+' · minimum gap '+(100*gap).toFixed(1)+' cm';
+
 }
 export function sorter(s, t, k) {
   const q = s.controls;
@@ -220,7 +222,9 @@ export function sorter(s, t, k) {
     const u = (t + i / 7) % 1,
       x = -2 + 4 * u,
       h = i % 2 ? 0.2 : 0.48,
-      z = h > threshold ? clamp((u - 0.46) / 0.25) * throwD : 0;
+      contactPhase=(.46-i/7)*tau*7+q.c*tau,
+      lift=(.5+.5*Math.cos(contactPhase))*throwD,
+      z = h > threshold ? clamp((u - 0.46) / 0.25) * lift : 0;
     if (z > 0.2) diverted++;
     s.turned(
       x,
@@ -242,7 +246,7 @@ export function sorter(s, t, k) {
   }
   s.rod(
     [0, 0.6 + threshold, -0.52],
-    [0.4, 0.6 + threshold, 0.08 + throwD * 0.3 * Math.sin(t * tau)],
+    [0.4, 0.6 + threshold, 0.08 + throwD*(.5+.5*Math.cos(7*t*tau+q.c*tau))],
     0.044,
     brass,
   );
@@ -388,6 +392,7 @@ export function chair(s, t, k) {
   if (q.mode)
     for (const d of [-1, 1])
       s.box((d * slot) / 2, 1, -0.68, 0.04, 2, 0.09, red);
+  if(q.mode)for(let i=0;i<9;i++){const a=.06+i/8*t*(.78+.22*q.b);path(s,[[-L*Math.sin(a),.14,-.51],[L*Math.sin(a),.14+2*L*Math.cos(a),-.51]],.009,brass)}
   return (
     "Width " +
     (2 * half + 0.13).toFixed(2) +
@@ -448,7 +453,7 @@ export function knit(s, t, k) {
 export function ferry(s, t, k) {
   const q = s.controls,
     x = -1.68 + t * 2.98,
-    slack = 0.3 + 1.2 * k,
+    slack = 0.3 + 2.55 * k,
     travel = t * 2.98,
     taut = travel > slack,
     gate = s.travel(travel, slack, 0.6 + 0.55 * q.b),
@@ -493,7 +498,7 @@ export function ferry(s, t, k) {
   return (
     (taut ? "Bell engaged" : "Cable slack") +
     " · " +
-    (clear ? "ferry clear" : "ferry alongside")
+    (clear ? "ferry clear" : "ferry alongside")+" · bell onset "+((slack-1.68-(.46+.45*q.c))*100).toFixed(0)+" cm past marker"
   );
 }
 export function handoff(s, t, k) {

@@ -329,7 +329,7 @@ export function handles(s, t, k) {
     type = Math.round(q.b * 2),
     bodyK = [0.21, 0.5, 0.79][type];
   s.lathe(-0.3, 0, bodyK, type === 1 ? red : blue, 0.79);
-  const height = 0.86 + q.c * 0.49,
+  const height = 0.91 + q.c * 0.86,
     lo = 0.42,
     rx = (h) => -0.3 + 0.79 * s.radius(h / (2.3 * 0.79), bodyK),
     R = 0.18 + k * 0.47,
@@ -354,9 +354,9 @@ export function handles(s, t, k) {
     );
   return (
     "Grip opening " +
-    Math.max(0, 2 * R - 0.15).toFixed(2) +
+    Math.max(0, R - 0.15).toFixed(2) +
     " · upper attachment " +
-    (height < 1.3 ? "below repair line" : "crosses repaired rim")
+    (height < 2 * .79 ? "below repair line" : "crosses repaired rim")
   );
 }
 export function street(s, t, k) {
@@ -488,16 +488,9 @@ export function bridge(s, t, k) {
     wood,
   );
   deck.rotation.z = b;
-  for (let z of [-0.3, 0.3])
-    path(
-      s,
-      [
-        [A[0], A[1] + 0.22, z],
-        [B[0], B[1] + 0.22, z],
-      ],
-      0.027,
-      brass,
-    );
+  // The target on the drawing board is the same curved railing carried by the deck.
+  const rail=u=>.13+(.18+.20*q.c)*Math.sin(Math.PI*u);
+  for(const z of [-.3,.3]){const pts=[];for(let j=0;j<=20;j++){const u=j/20,h=rail(u),x=A[0]+L*u*Math.cos(b)-h*Math.sin(b),y=A[1]+L*u*Math.sin(b)+h*Math.cos(b);pts.push([x,y,z]);if(j%4===0)path(s,[[A[0]+L*u*Math.cos(b),A[1]+L*u*Math.sin(b),z],[x,y,z]],.021,brass)}path(s,pts,.028,brass)}
   for (let d of [-1, 1]) s.box(d * 1.5, 0.31, 0, 0.68, 0.6, 0.93, white);
   const end = pencil(b);
   path(s, [B, pivot, end], 0.028, brass);
@@ -506,12 +499,7 @@ export function bridge(s, t, k) {
   path(s, trace, 0.018, blue);
   let err = 0;
   for (let i = 0; i < 46; i++) {
-    const u = i / 45,
-      goal = [
-        mix(0.28, 1.21, u),
-        0.88 + 0.35 * Math.sin(u * Math.PI) + q.c * 0.33,
-        0.13,
-      ];
+    const u=t*i/45,first=pencil(0),last=pencil(1.26),goal=[mix(first[0],last[0],u),mix(first[1],last[1],u)+(rail(u)-rail(0))*.55,.13];
     err += Math.hypot(trace[i][0] - goal[0], trace[i][1] - goal[1]);
     if (q.mode) s.ball(...goal, 0.024, 0.024, 0.018, red);
   }
