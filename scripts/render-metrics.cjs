@@ -1,49 +1,120 @@
 // Run on a hosted runner against the checked-out site and a pinned Chromium.
-const {chromium}=require('playwright')
-const fs=require('node:fs')
-;(async()=>{
- const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
- try{
-  const {exhibits}=await import('../site/catalog.js');const base=process.env.CURIO_URL||'http://127.0.0.1:8090';const label=process.env.CURIO_VARIANT||'current';fs.mkdirSync('results/'+label,{recursive:true})
-  for(const entry of exhibits){
-   const context=await browser.newContext({viewport:{width:1100,height:740},deviceScaleFactor:1})
-   try{
-    const page=await context.newPage()
-    const begun=Date.now();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(base+'/#'+entry.id);
-    await page.addStyleTag({content:'.viewport{height:480px!important;min-height:480px!important;width:640px!important;align-self:start}'});
-    await page.evaluate(()=>window.dispatchEvent(new Event('resize')))
-    await page.waitForSelector('canvas[data-exhibit="'+entry.id+'"]')
-    await page.locator('#metrics').evaluate(el=>el.open=true)
-    const samples=await page.evaluate(()=>{
-     const gl=document.querySelector('canvas').getContext('webgl2')
-     const pixel=new Uint8Array(4), slider=document.querySelector('#time')
-     const samples=[]
-     for(const t of [450,50,250,450,650,950]){
-      gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
-      const start=performance.now()
-      slider.value=t
-      slider.dispatchEvent(new Event('input'))
-      gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
-      const syncedMs=performance.now()-start
-      const info=document.querySelector('#reading').dataset
-      samples.push({t:t/1000,syncedMs,submitMs:+info.submitMs,drawCalls:+info.calls,triangles:+info.triangles,geometries:+info.geometries})
-     }
-     return samples.slice(1)
-    })
-    const cdp=await context.newCDPSession(page)
-    const heap=await cdp.send('Runtime.getHeapUsage')
-    if(label==='current'){
-      await page.locator('#inspect').click();await page.locator('#wire').click();
-      const text=await page.locator('#observation').textContent();if(!text||/NaN|Infinity/.test(text))throw Error(entry.title+' invalid observation')
-      await page.locator('#wire').click();await page.locator('#inspect').click()
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+(async () => {
+  const browser = await chromium.launch({
+    args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  });
+  try {
+    const { openingPose } = await import("../site/workshop/views.js");
+    const { exhibits } = await import("../site/catalog.js");
+    const base = process.env.CURIO_URL || "http://127.0.0.1:8090";
+    const label = process.env.CURIO_VARIANT || "current";
+    fs.mkdirSync("results/" + label, { recursive: true });
+    for (const entry of exhibits) {
+      const context = await browser.newContext({
+        viewport: { width: 1100, height: 740 },
+        deviceScaleFactor: 1,
+      });
+      try {
+        const page = await context.newPage();
+        const begun = Date.now();
+        const errors = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        await page.goto(base + "/#" + entry.id);
+        await page.addStyleTag({
+          content:
+            ".viewport{height:480px!important;min-height:480px!important;width:640px!important;align-self:start}",
+        });
+        await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+        await page.waitForSelector('canvas[data-exhibit="' + entry.id + '"]');
+        await page.locator("#metrics").evaluate((el) => (el.open = true));
+        const samples = await page.evaluate(() => {
+          const gl = document.querySelector("canvas").getContext("webgl2");
+          const pixel = new Uint8Array(4),
+            slider = document.querySelector("#time");
+          const samples = [];
+          for (const t of [450, 50, 250, 450, 650, 950]) {
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+            const start = performance.now();
+            slider.value = t;
+            slider.dispatchEvent(new Event("input"));
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+            const syncedMs = performance.now() - start;
+            const info = document.querySelector("#reading").dataset;
+            samples.push({
+              t: t / 1000,
+              syncedMs,
+              submitMs: +info.submitMs,
+              drawCalls: +info.calls,
+              triangles: +info.triangles,
+              geometries: +info.geometries,
+            });
+          }
+          return samples.slice(1);
+        });
+        const cdp = await context.newCDPSession(page);
+        const heap = await cdp.send("Runtime.getHeapUsage");
+        if (label === "current") {
+          for (const control of ["#value", "#edit-b", "#edit-c"])
+            await page.locator(control).evaluate((slider) => {
+              slider.value = 73;
+              slider.dispatchEvent(new Event("input"));
+            });
+          await page.locator("#inspect").click();
+          await page.locator("#wire").click();
+          const text = await page.locator("#observation").textContent();
+          if (!text || /NaN|Infinity/.test(text))
+            throw Error(entry.title + " invalid observation");
+          await page.locator("#wire").click();
+          await page.locator("#inspect").click();
+          await page.locator("#pin").click();
+          if (!(await page.locator("#pinned").isVisible()))
+            throw Error(entry.title + " pin failed");
+          await page.locator("#dismiss").click();
+          await page.locator("#reset").click();
+          if ((await page.locator("#edit-b").inputValue()) !== "50")
+            throw Error(entry.title + " reset failed");
+        }
+        const cover = await page.evaluate((initial) => {
+          const slider = document.querySelector("#time");
+          slider.value = Math.round(initial * 1000);
+          slider.dispatchEvent(new Event("input"));
+          const c = document.querySelector("canvas"),
+            preview = document.createElement("canvas");
+          preview.width = 480;
+          preview.height = 360;
+          preview.getContext("2d").drawImage(c, 0, 0, 480, 360);
+          return preview.toDataURL("image/webp", 0.91).split(",")[1];
+        }, openingPose[entry.id]);
+        fs.writeFileSync(
+          "results/" + label + "/" + entry.id + ".webp",
+          Buffer.from(cover, "base64"),
+        );
+        if (errors.length) throw Error(errors.join("; "));
+        const canvas = await page
+          .locator("canvas")
+          .first()
+          .evaluate((c) => [c.width, c.height]);
+        fs.appendFileSync(
+          "results/" + label + "/render.jsonl",
+          JSON.stringify({
+            id: entry.id,
+            chromium: browser.version(),
+            canvas,
+            heap,
+            samples,
+            verificationMs: Date.now() - begun,
+          }) + "\n",
+        );
+      } finally {
+        await context.close();
+      }
     }
-    const cover=await page.evaluate(()=>{const slider=document.querySelector('#time');slider.value=450;slider.dispatchEvent(new Event('input'));const c=document.querySelector('canvas'),preview=document.createElement('canvas');preview.width=480;preview.height=360;preview.getContext('2d').drawImage(c,0,0,480,360);return preview.toDataURL('image/webp',.91).split(',')[1]})
-    fs.writeFileSync('results/'+label+'/'+entry.id+'.webp',Buffer.from(cover,'base64'))
-    if(errors.length)throw Error(errors.join('; '))
-    const canvas=await page.locator('canvas').first().evaluate(c=>[c.width,c.height])
-    fs.appendFileSync('results/'+label+'/render.jsonl',JSON.stringify({id:entry.id,chromium:browser.version(),canvas,heap,samples,verificationMs:Date.now()-begun})+'\n')
-   }finally{await context.close()}
+  } finally {
+    await browser.close();
   }
- }finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1})
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

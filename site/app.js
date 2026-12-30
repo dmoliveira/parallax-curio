@@ -1,5 +1,7 @@
+import { openingPose } from "./workshop/views.js";
 import { exhibits } from "./catalog.js";
-import {drawers} from "./workshop/drawers.js";
+import { briefs } from "./workshop/briefs.js";
+import { drawers } from "./workshop/drawers.js";
 import { stage } from "./stage.js";
 const $ = (id) => document.getElementById(id),
   canvas = document.querySelector("canvas");
@@ -8,7 +10,8 @@ let engine,
   active,
   playing = false,
   wire = false,
-  last = 0;
+  last = 0,
+  timer = 0;
 function cards() {
   const q = $("search").value.toLowerCase();
   const matches = exhibits.filter((e) =>
@@ -23,28 +26,57 @@ function cards() {
       .join("") || "No matching exhibits.";
 }
 let lastSubmitMs = 0;
+const editStates = new Map();
+let anchor;
 function reportFrame() {
   if (!engine || !active || !$("metrics").open) return;
   const m = engine.metrics();
-  Object.assign($("reading").dataset, m, {submitMs:lastSubmitMs});
-  $("reading").textContent = lastSubmitMs.toFixed(2) + " ms CPU-side draw submission · " +
-    m.calls + " main-view draw calls · " + m.triangles.toLocaleString() + " submitted triangles · " +
-    m.geometries + " renderer geometries · " + (m.wasmBytes / 1024) + " KiB WASM linear memory";
+  Object.assign($("reading").dataset, m, { submitMs: lastSubmitMs });
+  $("reading").textContent =
+    lastSubmitMs.toFixed(2) +
+    " ms CPU-side draw submission · " +
+    m.calls +
+    " main-view draw calls · " +
+    m.triangles.toLocaleString() +
+    " submitted triangles · " +
+    m.geometries +
+    " renderer geometries · " +
+    m.wasmBytes / 1024 +
+    " KiB WASM linear memory";
 }
 $("metrics").ontoggle = reportFrame;
 function draw() {
   if (!engine || !active) return;
   const start = performance.now();
-  const observation=engine.draw(active.id,+$("time").value/1000,+$("value").value/100,{
-    b:+$("edit-b").value/100,c:+$("edit-c").value/100,mode:$("inspect").getAttribute("aria-pressed")==="true"
-  });
-  $("observation").textContent=observation;
+  const observation = engine.draw(
+    active.id,
+    +$("time").value / 1000,
+    +$("value").value / 100,
+    {
+      b: +$("edit-b").value / 100,
+      c: +$("edit-c").value / 100,
+      anchor,
+      mode: $("inspect").getAttribute("aria-pressed") === "true",
+    },
+  );
+  $("observation").textContent = observation;
   lastSubmitMs = performance.now() - start;
   reportFrame();
 }
 async function route() {
   const e = exhibits.find((e) => e.id === Number(location.hash.slice(1)));
+  if (active) {
+    editStates.set(active.id, {
+      values: ["value", "edit-b", "edit-c", "time"].map((id) => $(id).value),
+      mode: $("inspect").getAttribute("aria-pressed"),
+      anchor,
+    });
+  }
   active = e;
+  $("status").textContent = "";
+  $("pinned").hidden = true;
+  $("pinned").querySelector("img").removeAttribute("src");
+  anchor = undefined;
   playing = false;
   $("play").textContent = "Play";
   $("home").hidden = !!e;
@@ -56,17 +88,30 @@ async function route() {
   }
   window.scrollTo(0, 0);
   let i = exhibits.indexOf(e);
+  $("study").classList.toggle("editable", e.id === 3);
   $("title").textContent = e.title;
   $("desc").textContent = e.description;
+  $("brief").textContent = briefs[e.id - 1];
   $("number").textContent = "DRAWER " + String(e.id).padStart(2, "0") + " / 50";
   $("knob").textContent = e.parameter;
-  const spec=drawers[e.id];$("b-name").textContent=spec.b;$("c-name").textContent=spec.c;
-  $("edit-b").value=$("edit-c").value=50;$("inspect").textContent=spec.mode;
-  $("inspect").setAttribute("aria-pressed","false");
+  const spec = drawers[e.id];
+  $("b-name").textContent = spec.b;
+  $("c-name").textContent = spec.c;
+  $("edit-b").value = $("edit-c").value = 50;
+  $("inspect").textContent = spec.mode;
+  $("inspect").setAttribute("aria-pressed", "false");
   $("prev").href = "#" + exhibits[(i + 49) % 50].id;
   $("next").href = "#" + exhibits[(i + 1) % 50].id;
-  $("time").value = 450;
+  $("time").value = Math.round(openingPose[e.id] * 1000);
   $("value").value = 48;
+  const remembered = editStates.get(e.id);
+  if (remembered) {
+    ["value", "edit-b", "edit-c", "time"].forEach(
+      (id, i) => ($(id).value = remembered.values[i]),
+    );
+    $("inspect").setAttribute("aria-pressed", remembered.mode);
+    anchor = remembered.anchor;
+  }
   try {
     engine = await (ready ??= stage(canvas));
     if (active !== e) return;
@@ -82,8 +127,38 @@ async function route() {
     console.error(err);
   }
 }
-$("inspect").onclick=()=>{$("inspect").setAttribute("aria-pressed",$("inspect").getAttribute("aria-pressed")!=="true");draw()};
-$("edit-b").oninput=$("edit-c").oninput=draw;
+$("pin").onclick = () => {
+  if (!engine) return;
+  $("pinned").querySelector("img").src = canvas.toDataURL("image/webp", 0.88);
+  $("pinned").hidden = false;
+};
+$("dismiss").onclick = () => {
+  $("pinned").hidden = true;
+  $("pinned").querySelector("img").removeAttribute("src");
+};
+$("reset").onclick = () => {
+  if (!engine) return;
+  anchor = undefined;
+  $("value").value = 48;
+  $("edit-b").value = $("edit-c").value = 50;
+  $("time").value = Math.round(openingPose[active.id] * 1000);
+  playing = false;
+  $("play").textContent = "Play";
+  $("inspect").setAttribute("aria-pressed", "false");
+  engine.reset();
+  draw();
+};
+$("inspect").onclick = () => {
+  if ($("inspect").getAttribute("aria-pressed") === "false") {
+    anchor = { k: +$("value").value / 100, b: +$("edit-b").value / 100 };
+  }
+  $("inspect").setAttribute(
+    "aria-pressed",
+    $("inspect").getAttribute("aria-pressed") !== "true",
+  );
+  draw();
+};
+$("edit-b").oninput = $("edit-c").oninput = draw;
 $("search").oninput = cards;
 $("time").oninput = $("value").oninput = draw;
 canvas.addEventListener("orbit", draw);
@@ -104,6 +179,8 @@ $("play").onclick = () => {
   playing = !playing;
   $("play").textContent = playing ? "Pause" : "Play";
   last = performance.now();
+  cancelAnimationFrame(timer);
+  if (playing) timer = requestAnimationFrame(tick);
 };
 function tick(now) {
   if (active && playing && now - last > 32) {
@@ -111,10 +188,43 @@ function tick(now) {
     last = now;
     draw();
   }
-  requestAnimationFrame(tick);
+  if (playing && active) timer = requestAnimationFrame(tick);
 }
 cards();
 route();
 onhashchange = route;
 onresize = draw;
-requestAnimationFrame(tick);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    playing = false;
+    cancelAnimationFrame(timer);
+    $("play").textContent = "Play";
+  }
+});
+
+// Drag one of the three profile handles. The corresponding range is also keyboard accessible.
+let handle;
+$("study").onpointerdown = (e) => {
+  if (active?.id !== 3) return;
+  const r = e.target.getBoundingClientRect(),
+    x = ((e.clientX - r.left) * 270) / r.width,
+    y = ((e.clientY - r.top) * 110) / r.height;
+  if (x > 124 || y > 90) return;
+  const nearest = [
+    [0.5, "value"],
+    [0.85, "edit-b"],
+    [0.12, "edit-c"],
+  ].sort(
+    (a, b) => Math.abs(y - (83 - 76 * a[0])) - Math.abs(y - (83 - 76 * b[0])),
+  )[0];
+  handle = { id: nearest[1], x: e.clientX, value: +$(nearest[1]).value };
+  e.target.setPointerCapture(e.pointerId);
+};
+$("study").onpointermove = (e) => {
+  if (handle) {
+    $(handle.id).value = handle.value + (e.clientX - handle.x) * 1.7;
+    draw();
+  }
+};
+$("study").onpointerup = $("study").onpointercancel = () =>
+  (handle = undefined);

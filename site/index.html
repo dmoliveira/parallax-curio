@@ -45,7 +45,7 @@
     <section id="detail" hidden>
       <a href="#collection">← Collection</a>
       <div class="layout">
-        <div class="viewport">
+        <div class="viewport"><figure id="pinned" hidden><img alt="Pinned model and camera position"><figcaption>Pinned view <button id="dismiss" aria-label="Remove pinned view">×</button></figcaption></figure>
           <canvas
             aria-label="Interactive miniature. Drag to orbit or use the rotate buttons."
           ></canvas
@@ -54,7 +54,7 @@
         <aside>
           <small id="number"></small>
           <h1 id="title"></h1>
-          <p id="desc"></p>
+          <p id="desc"></p><p class="task" id="brief"></p>
           <label
             ><span id="knob"></span
             ><input id="value" type="range" value="48" /></label
@@ -66,7 +66,7 @@
           <button id="inspect" aria-pressed="false"></button>
           <output id="observation" aria-live="off"></output>
           <div class="controls">
-            <button id="play">Play</button
+            <button id="pin">Pin view</button><button id="reset">Reset</button><button id="play">Play</button
             ><button id="wire" aria-pressed="false">Wireframe</button
             ><button id="left" aria-label="Rotate left">↶</button
             ><button id="right" aria-label="Rotate right">↷</button>

@@ -1,5 +1,7 @@
 import * as T from "./assets/three.module.min.js";
-import {lightTent} from "./workshop/studio.js";
+import { RoundedBoxGeometry } from "./assets/RoundedBoxGeometry.js";
+import { finishMaterial, stageStyle } from "./workshop/finishes.js";
+import { lightTent } from "./workshop/studio.js";
 import { studioTools } from "./workshop/geometry.js";
 import { vesselRadius } from "./workshop/ceramics.js";
 import { exhibit } from "./scenes.js";
@@ -7,7 +9,7 @@ export async function stage(canvas) {
   const { instance } = await WebAssembly.instantiate(
     await (await fetch("./assets/curio.wasm")).arrayBuffer(),
   );
-  const { radius, pose, carve } = instance.exports;
+  const { radius, pose, carve, profile_edit } = instance.exports;
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -20,16 +22,22 @@ export async function stage(canvas) {
     camera = new T.PerspectiveCamera(34, 1, 0.02, 80);
   scene.background = new T.Color(0xe9e4d9);
   scene.add(root);
-  lightTent(renderer,scene);
-  const studio=studioTools(root);
-  let currentId=0, controls={k:.48,b:.5,c:.5,mode:false};
-  const rimLight=new T.DirectionalLight(0xffdfae,1.65);rimLight.position.set(-3,4,-3);scene.add(rimLight);
-  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  lightTent(renderer, scene);
+  const studio = studioTools(root);
+  let currentId = 0,
+    controls = { k: 0.48, b: 0.5, c: 0.5, mode: false };
+  const rimLight = new T.DirectionalLight(0xffdfae, 1.65);
+  rimLight.position.set(-3, 4, -3);
+  scene.add(rimLight);
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
   lightSetup();
-  function lightSetup(){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;}
+  function lightSetup() {
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.96;
+  }
 
-  scene.add(new T.HemisphereLight(0xfff6df, 0x6f6962, 1.55));
-  const light = new T.DirectionalLight(0xffe5c1, 3);
+  scene.add(new T.HemisphereLight(0xfff6df, 0x57524c, 1.1));
+  const light = new T.DirectionalLight(0xffedd1, 2.7);
   scene.add(light);
   light.castShadow = true;
   light.shadow.mapSize.set(1024, 1024);
@@ -40,9 +48,25 @@ export async function stage(canvas) {
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
+  floor.position.y = -0.19;
   scene.add(floor);
+  const baseGeometry = new RoundedBoxGeometry(4.85, 0.13, 3.25, 2, 0.055);
+  const base = new T.Mesh(
+    baseGeometry,
+    new T.MeshStandardMaterial({ roughness: 0.54 }),
+  );
+  base.position.y = -0.075;
+  base.castShadow = base.receiveShadow = true;
+  scene.add(base);
+  const trim = new T.Mesh(
+    new RoundedBoxGeometry(4.78, 0.045, 3.18, 2, 0.018),
+    new T.MeshStandardMaterial({ metalness: 0.48, roughness: 0.39 }),
+  );
+  trim.position.y = -0.153;
+  trim.castShadow = trim.receiveShadow = true;
+  scene.add(trim);
   const geos = {
-    box: new T.BoxGeometry(),
+    box: new RoundedBoxGeometry(1, 1, 1, 1, 0.045),
     ball: new T.SphereGeometry(1, 20, 14),
     rod: new T.CylinderGeometry(1, 1, 1, 20),
     cone: new T.ConeGeometry(1, 1, 32),
@@ -69,8 +93,15 @@ export async function stage(canvas) {
     if (!group) {
       group = { geometry: geos[key], material: material.clone(), matrices: [] };
       group.material.color.setHex(c);
-      if([0xc1975d,0xa28052,0xc59a53,0xb78b54].includes(c)){group.material.metalness=.63;group.material.roughness=.29}
-      if([0x393e42,0x373636].includes(c)){group.material.metalness=.45;group.material.roughness=.39}
+      finishMaterial(group.material, c);
+      if ([0xc1975d, 0xa28052, 0xc59a53, 0xb78b54].includes(c)) {
+        group.material.metalness = 0.63;
+        group.material.roughness = 0.29;
+      }
+      if ([0x393e42, 0x373636].includes(c)) {
+        group.material.metalness = 0.45;
+        group.material.roughness = 0.39;
+      }
 
       batches.set(key + ":" + c, group);
     }
@@ -107,9 +138,11 @@ export async function stage(canvas) {
     return m;
   }
   const vessels = [];
-  function lathe(x,z,k,c,scale=1,distort) {
-    const pot=currentId===3,params=x<0?controls:{k,b:.5,c:.5};
-    const profile=h=>pot?vesselRadius(radius,h,params):radius(h,k);
+  function lathe(x, z, k, c, scale = 1, distort) {
+    const pot = currentId === 3,
+      params = x < 0 ? controls : { k, b: 0.5, c: 0.5, edit: profile_edit };
+    const profile = (h) =>
+      pot ? vesselRadius(radius, h, params) : radius(h, k);
     flush();
     const pts = [];
     for (let j = 0; j <= 40; j++) {
@@ -130,12 +163,30 @@ export async function stage(canvas) {
       }
       g.computeVertexNormals();
     }
-    if(pot){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,Math.min(1,g.attributes.position.getY(i)/2.3))}
+    if (currentId === 46) {
+      const index = g.getIndex(),
+        pos = g.attributes.position,
+        kept = [];
+      for (let j = 0; j < index.count; j += 3) {
+        const i = index.getX(j),
+          ang = Math.atan2(pos.getZ(i), pos.getX(i)),
+          h = pos.getY(i);
+        if (!(Math.abs(ang) < 0.48 && h > 2.0 + (0.28 * Math.abs(ang)) / 0.48))
+          kept.push(i, index.getX(j + 1), index.getX(j + 2));
+      }
+      g.setIndex(kept);
+      g.computeVertexNormals();
+    }
+    if (pot) {
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++)
+        uv.setY(i, Math.min(1, g.attributes.position.getY(i) / 2.3));
+    }
     let m = new T.Mesh(
       g,
       new T.MeshStandardMaterial({
-        color: pot&&x<0?0xffffff:c,
-        map:pot&&x<0?studio.glaze:null,
+        color: pot && x < 0 ? 0xffffff : c,
+        map: pot && x < 0 ? studio.glaze : null,
         roughness: 0.24,
         wireframe: wire,
       }),
@@ -156,85 +207,193 @@ export async function stage(canvas) {
       b.material.dispose();
     }
     batches.clear();
+    reflectionKey = undefined;
+    preparedKey = undefined;
+    studio.reset();
+    for (const key of Object.keys(geos))
+      if (key.startsWith("ring")) {
+        geos[key].dispose();
+        delete geos[key];
+      }
     root.rotation.set(0, 0, 0);
   }
-  let reflection;
-  let width = 0, heightPixels = 0;
-  function draw(id,t,k,extra={}) {
-    currentId=id;controls={k,b:.5,c:.5,mode:false,...extra};studio.clear(wire);
-    while (vessels.length) {
-      let m = vessels.pop();
-      root.remove(m);
-      m.material.dispose();
-      m.geometry.dispose();
-    }
-    const sheet = document.getElementById("study");
-    sheet.hidden = ![3,35,40].includes(id);
-    if (!sheet.hidden) {
-      const ctx = sheet.getContext("2d");
-      ctx.clearRect(0,0,270,110);
-      ctx.fillStyle="#244c42";ctx.strokeStyle="#244c42";ctx.lineWidth=3;
-      if(id===40){
-        for(let x=-8;x<=8;x++)for(let y=0;y<19;y++)for(let z=-8;z<=8;z++)
-          if(carve(x,y,z,k)){ctx.fillRect(63+4*x,78-4*y,4,4);ctx.fillRect(192+4*z,78-4*y,4,4)}
-      } else if(id===3){
-        for(const [cx,param] of [[66,k],[198,.34]]){
-          ctx.beginPath();
-          for(let i=0;i<=80;i++){let h=i/80;ctx.lineTo(cx+vesselRadius(radius,h,cx===66?controls:{k:param,b:.5,c:.5})*24,83-76*h)}
-          for(let i=80;i>=0;i--){let h=i/80;ctx.lineTo(cx-vesselRadius(radius,h,cx===66?controls:{k:param,b:.5,c:.5})*24,83-76*h)}
-          ctx.closePath();ctx.stroke()
-        }
-      } else {
-        for(let j=0;j<3;j++){
-          const phase=(Math.floor(t*12)+j)%12/12*2*Math.PI, x=48+j*86;
-          const dx=Math.sin(phase)*(7+18*k), y=60-Math.abs(dx)*.34;
-          ctx.beginPath();ctx.arc(x,y-24,7,0,2*Math.PI);ctx.fill();
-          ctx.beginPath();ctx.moveTo(x,y-17);ctx.lineTo(x,y);ctx.lineTo(x+dx,77);
-          ctx.moveTo(x,y);ctx.lineTo(x-dx,77);ctx.stroke()
-        }
+  let reflection, reflectionKey, preparedKey, shot, observation;
+  let width = 0,
+    heightPixels = 0;
+  function draw(id, t, k, extra = {}) {
+    const key = JSON.stringify([id, t, k, extra, wire]);
+    if (key !== preparedKey) {
+      if (currentId !== id) {
+        const style = stageStyle(id);
+        scene.background.setHex(style.back);
+        scene.fog = new T.FogExp2(style.back, 0.053);
+        floor.material.color.setHex(style.floor);
+        base.material.color.setHex(style.base);
+        trim.material.color.setHex(style.lip);
       }
-      ctx.font="bold 13px system-ui";ctx.textAlign="center";
-      ctx.fillText(id===40?"HARE                        HERON":id===3?"EDITED                   REFERENCE":"THREE SUCCESSIVE POSES",135,102)
-    }
-    light.position.set(3, 6, 4);
-    root.rotation.set(0, 0, 0);
-    let shot;const observation=exhibit(id, t, k, {
-      view:(eye,target)=>{shot={eye,target}},
-      ...studio,controls,radius,
-      box,
-      ball,
-      rod,
-      ring,
-      lathe,
-      pose,
-      carve,
-      root,
-      light,
-      wedge: (x, y, z, r, h, c, cyl) =>
-        emit(cyl ? "rod" : "cone", x, y, z, r, h, r, c),
-    });
-    flush();
-    for (const b of batches.values()) {
-      const n = b.matrices.length;
-      if (!b.mesh || b.mesh.instanceMatrix.count < n) {
-        if (b.mesh) {
-          root.remove(b.mesh);
-          b.mesh.dispose();
+      currentId = id;
+      controls = {
+        k,
+        b: 0.5,
+        c: 0.5,
+        mode: false,
+        edit: profile_edit,
+        ...extra,
+      };
+      studio.clear(wire);
+      while (vessels.length) {
+        let m = vessels.pop();
+        root.remove(m);
+        m.material.dispose();
+        m.geometry.dispose();
+      }
+      const sheet = document.getElementById("study");
+      sheet.hidden = ![3, 35, 40].includes(id);
+      if (!sheet.hidden) {
+        const ctx = sheet.getContext("2d");
+        ctx.clearRect(0, 0, 270, 110);
+        ctx.fillStyle = "#244c42";
+        ctx.strokeStyle = "#244c42";
+        ctx.lineWidth = 3;
+        if (id === 40) {
+          // The workshop draws the two projections from its actual edited voxel set.
+        } else if (id === 3) {
+          for (const [cx, param] of [
+            [66, k],
+            [198, 0.34],
+          ]) {
+            ctx.beginPath();
+            for (let i = 0; i <= 80; i++) {
+              let h = i / 80;
+              ctx.lineTo(
+                cx +
+                  vesselRadius(
+                    radius,
+                    h,
+                    cx === 66
+                      ? controls
+                      : { k: param, b: 0.5, c: 0.5, edit: profile_edit },
+                  ) *
+                    24,
+                83 - 76 * h,
+              );
+            }
+            for (let i = 80; i >= 0; i--) {
+              let h = i / 80;
+              ctx.lineTo(
+                cx -
+                  vesselRadius(
+                    radius,
+                    h,
+                    cx === 66
+                      ? controls
+                      : { k: param, b: 0.5, c: 0.5, edit: profile_edit },
+                  ) *
+                    24,
+                83 - 76 * h,
+              );
+            }
+            ctx.closePath();
+            ctx.stroke();
+            if (cx === 66)
+              for (const h of [0.5, 0.85, 0.12]) {
+                ctx.fillStyle = "#ad4b30";
+                ctx.beginPath();
+                ctx.arc(
+                  cx + vesselRadius(radius, h, controls) * 24,
+                  83 - 76 * h,
+                  4,
+                  0,
+                  Math.PI * 2,
+                );
+                ctx.fill();
+                ctx.fillStyle = "#244c42";
+              }
+          }
+        } else {
+          for (let j = 0; j < 3; j++) {
+            const phase = (((Math.floor(t * 12) + j) % 12) / 12) * 2 * Math.PI,
+              x = 48 + j * 86;
+            const dx = Math.sin(phase) * (7 + 18 * k),
+              y = 60 - Math.abs(dx) * 0.34;
+            ctx.beginPath();
+            ctx.arc(x, y - 24, 7, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x, y - 17);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x + dx, 77);
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - dx, 77);
+            ctx.stroke();
+          }
         }
-        b.mesh = new T.InstancedMesh(
-          b.geometry,
-          b.material,
-          Math.max(16, n * 2),
+        ctx.font = "bold 13px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          id === 40
+            ? "HARE                        HERON"
+            : id === 3
+              ? "EDITED                   REFERENCE"
+              : "THREE SUCCESSIVE POSES",
+          135,
+          102,
         );
-        b.mesh.castShadow = true;
-        b.mesh.frustumCulled = false;
-        root.add(b.mesh);
       }
-      b.mesh.count = n;
-      b.matrices.forEach((m, i) => b.mesh.setMatrixAt(i, m));
-      b.matrices.length = 0;
-      b.mesh.instanceMatrix.needsUpdate = true;
-      b.material.wireframe = wire;
+      light.position.set(3, 6, 4);
+      root.rotation.set(0, 0, 0);
+      shot = undefined;
+      observation = exhibit(id, t, k, {
+        view: (eye, target) => {
+          shot = { eye, target };
+        },
+        projections: (cells) => {
+          const ctx = sheet.getContext("2d");
+          for (const [x, y, z] of cells) {
+            ctx.fillRect(63 + 4 * x, 78 - 4 * y, 4, 4);
+            ctx.fillRect(192 + 4 * z, 78 - 4 * y, 4, 4);
+          }
+        },
+        ...instance.exports,
+        ...studio,
+        controls,
+        radius,
+        box,
+        ball,
+        rod,
+        ring,
+        lathe,
+        pose,
+        carve,
+        root,
+        light,
+        wedge: (x, y, z, r, h, c, cyl) =>
+          emit(cyl ? "rod" : "cone", x, y, z, r, h, r, c),
+      });
+      flush();
+      for (const b of batches.values()) {
+        const n = b.matrices.length;
+        if (!b.mesh || b.mesh.instanceMatrix.count < n) {
+          if (b.mesh) {
+            root.remove(b.mesh);
+            b.mesh.dispose();
+          }
+          b.mesh = new T.InstancedMesh(
+            b.geometry,
+            b.material,
+            Math.max(16, n * 2),
+          );
+          b.mesh.castShadow = true;
+          b.mesh.frustumCulled = false;
+          root.add(b.mesh);
+        }
+        b.mesh.count = n;
+        b.matrices.forEach((m, i) => b.mesh.setMatrixAt(i, m));
+        b.matrices.length = 0;
+        b.mesh.instanceMatrix.needsUpdate = true;
+        b.material.wireframe = wire;
+      }
+      preparedKey = key;
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -244,16 +403,26 @@ export async function stage(canvas) {
         width = w;
         heightPixels = h;
       }
-      if (id === 36 && vessels.length) {
-        reflection ??= new T.CubeCamera(.05, 20, new T.WebGLCubeRenderTarget(128));
+      if (id === 36) {
+        reflection ??= new T.CubeCamera(
+          0.05,
+          20,
+          new T.WebGLCubeRenderTarget(128),
+        );
         reflection.position.set(0, 1, 0);
-        const vessel = vessels[0];
-        vessel.visible = false;
-        reflection.update(renderer, scene);
-        vessel.visible = true;
+        const vessel = vessels[0] || studio.first();
+        const key = [t, k, controls.b, controls.c, controls.mode, wire].join(
+          "/",
+        );
+        if (key !== reflectionKey) {
+          vessel.visible = false;
+          reflection.update(renderer, scene);
+          vessel.visible = true;
+          reflectionKey = key;
+        }
         vessel.material.envMap = reflection.renderTarget.texture;
         vessel.material.metalness = 1;
-        vessel.material.roughness = .09;
+        vessel.material.roughness = 0.09;
       }
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -264,10 +433,13 @@ export async function stage(canvas) {
         dist * Math.cos(angle) * Math.cos(height),
       );
       camera.lookAt(0, 1.15, 0);
-      if(shot){camera.position.fromArray(shot.eye);camera.lookAt(...shot.target)}
+      if (shot) {
+        camera.position.fromArray(shot.eye);
+        camera.lookAt(...shot.target);
+      }
       renderer.render(scene, camera);
     }
-    return observation
+    return observation;
   }
   let previous;
   canvas.onpointerdown = (e) => {

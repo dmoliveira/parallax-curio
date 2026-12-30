@@ -8,11 +8,11 @@ export const exhibits =
 4|A Moth in the Letter|Wing span|Scrub the wings from a tight fold to full spread.
 5|Rain Takes the Stairs|Gutter slope|Watch a blue drop cross a stepped hillside.
 6|The Fossil That Never Was|Growth rate|Trace a spiral through successive shell chambers.
-7|The Sea Behind the Curtain|Cam phase|Turn the stage around to see the wave cams.
+7|The Sea Behind the Curtain|Selected cam phase|Turn the stage around to see the wave cams.
 8|The Plant That Finds the Lamp|Light position|Grow a climbing stem toward the hanging light.
 9|The Mask Between Expressions|Brow angle|Raise a brow and inspect the expression in profile.
 10|The Last Stone|Arch rise|Lower the timber centering beneath the keystone.
-11|The Shadow Typesetter|Sun angle|Align raised wire letters with their long floor shadows.
+11|The Shadow Typesetter|First wire offset|Align raised wire letters with their long floor shadows.
 12|The Unequal Gears|Eccentricity|Inspect a pair of elliptical toothed wheels in motion.
 13|The Umbrella Tram|Canopy height|Watch the tram retract its canopy near a tunnel.
 14|The Porcelain Sorter|Cam throw|Follow cups and bowls as they pass a cam gate.
@@ -44,7 +44,7 @@ export const exhibits =
 42|The Camera That Missed the Magician|Screen timing|Time a moving screen against a rabbit reveal.
 43|Elevator Archaeology|Floor spacing|Ride an open lift past successive building layers.
 44|The Night Market in One Suitcase|Awning reach|Unpack a miniature stall from its travel case.
-45|The Train Window Loop|Scenery spacing|Compare the speed of three looping scenery layers.
+45|The Train Window Loop|Foreground speed|Compare the speed of three looping scenery layers.
 46|The Museum of Broken Handles|Grip clearance|Fit a curved handle to a tilted pouring vessel.
 47|A Street for Two Scales|Street height|Follow a beetle along the edge of a human-sized curb.
 48|The Apartment Between Frames|Occlusion|Sweep a partition across a room during a party reveal.

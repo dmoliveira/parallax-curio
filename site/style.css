@@ -215,3 +215,9 @@ button[aria-pressed="true"] {
 #reading{display:block;padding:10px 0;line-height:1.7;color:#476252;font-variant-numeric:tabular-nums}
 
 #inspect{margin-top:14px}#observation{display:block;margin:12px 0;padding:10px 12px;border-left:3px solid #b99762;background:#f5f2e9;font-size:13px;font-variant-numeric:tabular-nums}
+.task{font-size:.92rem;line-height:1.5;color:#53645a}
+#pinned{position:absolute;z-index:1;top:12px;left:12px;width:min(34%,215px);margin:0;background:#fffaf0;border:1px solid #b6ac98;box-shadow:0 4px 15px #30291b30}
+#pinned img{display:block;width:100%;height:auto;max-height:180px;object-fit:cover}
+#pinned figcaption{display:flex;align-items:center;justify-content:space-between;padding:2px 7px;font-size:11px}
+#pinned button{border:0;background:transparent;padding:2px 5px;font-size:16px}
+#study.editable{pointer-events:auto;touch-action:none;cursor:ew-resize;width:min(200px,48%);height:auto;aspect-ratio:270/110}

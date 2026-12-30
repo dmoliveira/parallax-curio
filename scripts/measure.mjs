@@ -1,6 +1,7 @@
 // Run from the repository root on macOS. Check live thermal pressure before each drawer.
 import fs from "node:fs";
 import os from "node:os";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { setTimeout as rest } from "node:timers/promises";
 import { exhibits } from "../site/catalog.js";
@@ -12,6 +13,13 @@ const rows = dir + "/drawers.jsonl",
   meta = dir + "/environment.json";
 const exec = (bin, args) =>
   execFileSync(bin, args, { encoding: "utf8" }).trim();
+const workshopSources = fs
+  .readdirSync("site/workshop")
+  .sort()
+  .map((name) => fs.readFileSync("site/workshop/" + name));
+const sourceDigest = createHash("sha256")
+  .update(Buffer.concat(workshopSources))
+  .digest("hex");
 const revision =
   exec("git", ["hash-object", "site/scenes.js"]) +
   " " +
@@ -20,6 +28,7 @@ if (fs.existsSync(meta)) {
   const saved = JSON.parse(fs.readFileSync(meta));
   if (
     saved.sceneAndKernel !== revision ||
+    saved.workshopSource !== sourceDigest ||
     saved.node !== process.version ||
     saved.cpu !== os.cpus()[0].model
   )
@@ -31,6 +40,7 @@ if (fs.existsSync(meta)) {
       {
         started: new Date(),
         sceneAndKernel: revision,
+        workshopSource: sourceDigest,
         node: process.version,
         cpu: os.cpus()[0].model,
         platform: os.platform(),

@@ -1,0 +1,6 @@
+blood 0.0.27 (#b574eb11, store vintage #b6a0044a)
+Linux 7.0.0-1018-aws x86_64
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) 6975P-C
+62127e16fdb649e0079c62b9b46b1dd0c734a411
+4943 ../results/first.wasm
