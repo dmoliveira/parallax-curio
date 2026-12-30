@@ -1,0 +1,32 @@
+namespace kernel
+
+/// Cubic easing for reversible mechanical movement.
+@export("pose")
+pub fn pose(t: f64) -> f64 { t * t * (3.0 - 2.0 * t) }
+
+/// Radius of a vessel at normalized height h. The lip stays open.
+@export("radius")
+pub fn radius(h: f64, shoulder: f64) -> f64 {
+    let belly = 16.0 * h * h * (1.0 - h) * (1.0 - h)
+    0.32 + belly * (0.36 + shoulder * 0.7) + h * h * h * 0.12
+}
+
+test "endpoints and belly" {
+    assert pose(0.0) == 0.0
+    assert pose(1.0) == 1.0
+    assert radius(0.5, 1.0) > radius(0.5, 0.0)
+}
+
+priv fn oval(x: f64, y: f64, cx: f64, cy: f64, w: f64, h: f64) -> bool {
+    let u = (x - cx) / w
+    let v = (y - cy) / h
+    u * u + v * v < 1.0
+}
+
+/// A voxel survives only when both orthogonal silhouettes contain it.
+@export("carve")
+pub fn carve(x: f64, y: f64, z: f64, ear: f64) -> i32 {
+    let hare = oval(x,y,0.0,5.0,6.0,5.0) || oval(x,y,2.0,10.0,4.0,3.0) || oval(x,y,1.0,13.0,1.5,3.0+ear*3.0) || oval(x,y,4.0,13.0,1.4,3.0+ear*2.0)
+    let bird = oval(z,y,-1.0,5.0,6.0,4.0) || oval(z,y,2.0,9.0,2.0,5.0) || oval(z,y,3.0,13.0,2.8,2.0) || (z>3.0 && y==13.0) || (y<4.0 && (z==1.0 || z== -3.0))
+    if hare && bird { 1 } else { 0 }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta name="theme-color" content="#183932" /><title>
+    Parallax Curio · A cabinet of working miniatures</title
+  ><link rel="stylesheet" href="./style.css" />
+  <header>
+    <a href="#">Parallax Curio</a>
+    <nav>
+      <a href="#collection">Collection</a
+      ><a href="https://github.com/dmoliveira/parallax-curio">Source ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section id="home">
+      <div class="hero">
+        <div>
+          <small>THE INTERACTIVE COLLECTION</small>
+          <h1>A cabinet of<br /><i>working miniatures.</i></h1>
+          <p>
+            Fifty small experiments in shape, motion and time. Open a drawer and
+            change how its world works.
+          </p>
+          <a class="btn" href="#3">Open the pottery studio →</a>
+        </div>
+        <img
+          src="./assets/cabinet.jpg"
+          alt="Illustrated cabinet of brass mechanisms, ceramic forms and folding paper"
+        />
+      </div>
+      <div id="collection">
+        <h2>The collection</h2>
+        <label
+          >Find an exhibit
+          <input
+            id="search"
+            type="search"
+            placeholder="Search by name or material"
+        /></label>
+        <div id="cards"></div>
+      </div>
+    </section>
+    <section id="detail" hidden>
+      <a href="#collection">← Collection</a>
+      <div class="layout">
+        <div class="viewport">
+          <canvas
+            aria-label="Interactive miniature. Drag to orbit or use the rotate buttons."
+          ></canvas
+          ><canvas id="study" width="270" height="110" aria-label="Live construction detail"></canvas><span id="status" role="status"></span>
+        </div>
+        <aside>
+          <small id="number"></small>
+          <h1 id="title"></h1>
+          <p id="desc"></p>
+          <label
+            ><span id="knob"></span
+            ><input id="value" type="range" value="48" /></label
+          ><label
+            >Timeline<input id="time" type="range" max="1000" value="450"
+          /></label>
+          <div class="controls">
+            <button id="play">Play</button
+            ><button id="wire" aria-pressed="false">Wireframe</button
+            ><button id="left" aria-label="Rotate left">↶</button
+            ><button id="right" aria-label="Rotate right">↷</button>
+          </div>
+          <footer><a id="prev">← Previous</a><a id="next">Next →</a></footer>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</html>
