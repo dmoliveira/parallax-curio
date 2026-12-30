@@ -326,7 +326,25 @@ export function orchard(s, t, k) {
   s.box(bench, 0.31, 0.52, 0.86, 0.1, 0.38, wood);
   for (let d of [-1, 1])
     s.box(bench + 0.32 * d, 0.15, 0.52, 0.06, 0.3, 0.25, iron);
-  const shade =
+  // A deciduous canopy changes the shadow footprint across the year.
+  const leafOut = clamp(Math.sin((t-.16)*Math.PI*1.38)*1.48);
+  const blossom = Math.max(0,1-Math.abs(t-.29)*7);
+  const ripe = Math.max(0,1-Math.abs(t-.73)*5);
+  for (const [i,tip] of tips.entries()) {
+    const [x,y,z]=tip;
+    for(let j=0;j<5;j++){
+      const az=i*2.4+j*2.04,r=.11+(j%2)*.06;
+      const px=x+r*Math.cos(az), pz=z+r*Math.sin(az), py=y+.04*j;
+      s.rod(tip,[px,py,pz],.011,wood);
+      if(leafOut>.06) {
+        const m=leaf(s,px,py,pz,(.19+.02*(i%3))*leafOut,Math.sin(az)*1.12,t>.75?0xaf8149:j%2?0x587d51:0x789256);
+        m.rotation.y=az;
+      }
+      if(blossom>.12 && j%2===0)s.ball(px,py,pz,.061*blossom,.048*blossom,.056*blossom,0xf1c5b7);
+      if(ripe>.1 && (i+j)%4===0)s.ball(px,py-.046,pz,.058*ripe,.065*ripe,.058*ripe,0xae513b);
+    }
+  }
+  const shade = leafOut *
     tips.filter(([x, y]) => Math.abs(x + 0.24 * y - bench) < 0.48).length /
     tips.length;
   if (q.mode)
@@ -376,8 +394,17 @@ export function coral(s, t, k) {
     }
     tips = next;
   }
-  for (const tip of tips)
+  for (const tip of tips) {
     s.ball(tip.x, tip.y, tip.z, 0.036, 0.06, 0.036, 0xe5ae8a);
+    for(let j=0;j<5;j++){
+      const a=j*tau/5+tip.seed;
+      s.ball(tip.x+.033*Math.cos(a),tip.y+.026,tip.z+.033*Math.sin(a),.014,.023,.014,0xeabe9d);
+    }
+  }
+  for(let i=0;i<17;i++){
+    const a=i*2.4,r=.23+.075*(i%6);
+    s.ball(Math.cos(a)*r,.036,Math.sin(a)*r*.68,.11+(i%4)*.026,.055+(i%3)*.024,.10,i%2?0x9a876b:0x85846d);
+  }
   if (q.mode)
     path(
       s,

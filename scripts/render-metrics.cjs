@@ -12,7 +12,8 @@ const fs = require("node:fs");
     const base = process.env.CURIO_URL || "http://127.0.0.1:8090";
     const label = process.env.CURIO_VARIANT || "current";
     fs.mkdirSync("results/" + label, { recursive: true });
-    for (const entry of exhibits) {
+    const ids=(process.env.CURIO_DRAWERS || "").split(",").filter(Boolean).map(Number);
+    for (const entry of exhibits.filter(e=>!ids.length||ids.includes(e.id))) {
       const context = await browser.newContext({
         viewport: { width: 1100, height: 740 },
         deviceScaleFactor: 1,
