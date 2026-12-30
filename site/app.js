@@ -63,6 +63,7 @@ function draw() {
       mode: $("inspect").getAttribute("aria-pressed") === "true",
     },
   );
+  $("left").disabled=$("right").disabled=engine.fixedView();
   $("observation").textContent = observation;
   lastSubmitMs = performance.now() - start;
   reportFrame();

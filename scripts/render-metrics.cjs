@@ -6,6 +6,7 @@ const fs = require("node:fs");
     args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   try {
+    const { examples } = await import("../site/workshop/examples.js");
     const { openingPose } = await import("../site/workshop/views.js");
     const { exhibits } = await import("../site/catalog.js");
     const base = process.env.CURIO_URL || "http://127.0.0.1:8090";
@@ -72,7 +73,19 @@ const fs = require("node:fs");
           if (!(await page.locator("#pinned").isVisible()))
             throw Error(entry.title + " pin failed");
           await page.locator("#dismiss").click();
+          const example=examples[entry.id];
+          await page.locator("#example").click();
+          for (const [id,value] of [["value",example.k],["edit-b",example.b],["edit-c",example.c],["time",example.time]]) {
+            if (Number(await page.locator("#"+id).inputValue())!==value) throw Error("Example control "+entry.id+" "+id);
+          }
+          if ((await page.locator("#inspect").getAttribute("aria-pressed"))!==String(example.mode)) throw Error("Example inspection "+entry.id);
+          await page.locator("#closer").click();
+          await page.locator("#farther").click();
+          const result=await page.locator("#observation").textContent();
+          if (!result || /NaN|Infinity/.test(result)) throw Error("Example result "+entry.id);
+          await page.locator("#wire").click();
           await page.locator("#reset").click();
+          if ((await page.locator("#wire").getAttribute("aria-pressed"))!=="false") throw Error("Reset wireframe "+entry.id);
           if ((await page.locator("#edit-b").inputValue()) !== "50")
             throw Error(entry.title + " reset failed");
         }

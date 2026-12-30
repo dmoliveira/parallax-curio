@@ -29,6 +29,7 @@ for (const name of [
   "turned",
   "skin",
   "plaque",
+  "maskPlate",
 ])
   stage[name] = () => {
     shapes++;

@@ -441,6 +441,7 @@ export async function stage(canvas) {
         vessel.material.metalness = 1;
         vessel.material.roughness = 0.09;
       }
+      camera.zoom = shot ? openingViews[id][2]/zoom : 1;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       let dist = zoom * Math.max(1, 1.15 / camera.aspect);
@@ -456,6 +457,7 @@ export async function stage(canvas) {
       }
       if(id===38 && controls.mode){
         const half=Math.max(1.48,1.6/camera.aspect);
+        registrationCamera.zoom=openingViews[id][2]/zoom;
         registrationCamera.left=-half*camera.aspect;
         registrationCamera.right=half*camera.aspect;
         registrationCamera.top=half;
@@ -485,6 +487,7 @@ export async function stage(canvas) {
   };
   canvas.onpointerup = canvas.onpointercancel = () => (previous = null);
   return {
+    fixedView() { return Boolean(shot || (currentId===38 && controls.mode)); },
     metrics() {
       return {
         calls: renderer.info.render.calls,
