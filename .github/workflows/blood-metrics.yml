@@ -1,0 +1,40 @@
+name: Blood build metrics
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned compiler and linker
+        run: |
+          gh release download v0.0.27 --repo anomalyco/blood --pattern blood-0.0.27-linux-x86_64.tar.gz --pattern SHA256SUMS.txt --dir "$RUNNER_TEMP/blood-archive"
+          cd "$RUNNER_TEMP/blood-archive"
+          sha256sum --ignore-missing --check SHA256SUMS.txt
+          mkdir "$RUNNER_TEMP/toolchain"
+          tar -xf blood-0.0.27-linux-x86_64.tar.gz -C "$RUNNER_TEMP/toolchain"
+          dirname "$(find "$RUNNER_TEMP/toolchain" -type f -name blood -print -quit)" >> "$GITHUB_PATH"
+          sudo apt-get -qq update
+          sudo apt-get -qq install lld
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Measure one fresh package build and one repeat
+        run: |
+          mkdir results
+          blood --version > results/toolchain.txt
+          uname -smr >> results/toolchain.txt
+          lscpu | grep -E '^Model name:|^CPU\(s\):' >> results/toolchain.txt
+          git rev-parse HEAD >> results/toolchain.txt
+          cd kernel
+          for pass in first repeat; do
+            /usr/bin/time -v -o "../results/$pass.time" blood build kernel.pose --emit cdylib --target wasm32-unknown-unknown -o "../results/$pass.wasm"
+          done
+          cmp ../results/{first,repeat}.wasm
+          wc -c ../results/first.wasm >> ../results/toolchain.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blood-build-results
+          path: results/*.t*
