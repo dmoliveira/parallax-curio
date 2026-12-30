@@ -1,5 +1,12 @@
 # Release notes
 
+## v0.3.0 · Working miniatures
+
+- Each of the fifty drawers has three editing controls, a visitor task, an inspection mode and a result to pin and compare.
+- Drag a pottery profile, compare a keystone arch under load, adjust a zoetrope stride or inspect the shadows cast by a carved solid.
+- Seven Blood exports supply geometry, motion, projection and material transport. The arch uses Matter.js contact physics. Other exhibits use procedural approximations.
+- Browse render-derived covers and compare each drawer with v0.2 in the performance notebook. Raw frame timings, compiler measurements, local scene samples and work intervals accompany the report.
+
 ## v0.1.0 · The cabinet opens
 
 - Fifty individually addressable 3D studies with render-derived cover images.

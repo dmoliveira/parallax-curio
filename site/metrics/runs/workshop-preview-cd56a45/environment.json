@@ -1,0 +1,14 @@
+{
+  "started": "2026-12-30T06:28:01.273Z",
+  "sceneAndKernel": "3e9fd74581dc845e9f98d5da04c13116fcddb867 d5254a9aa657ae95b4c1d266f9ae90be5f9c2071",
+  "workshopSource": "9c5b3901cb89e8568053c38f512363de3c7c138426d8dbd0063e2f0a0c37b07a",
+  "node": "v26.15.1",
+  "cpu": "Apple M5 Pro",
+  "platform": "darwin",
+  "osRelease": "25.4.0",
+  "arch": "arm64",
+  "hostRamBytes": 68719476736,
+  "logicalCpus": 18,
+  "blood": "0.0.27",
+  "three": "0.180.0"
+}

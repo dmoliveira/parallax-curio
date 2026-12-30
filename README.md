@@ -4,7 +4,7 @@
 
 ![Illustrated cabinet of ceramic, brass, paper and stone miniatures](site/assets/cabinet.jpg)
 
-Fifty browser-based miniatures about shape, mechanisms, material and time. Fold a lamp, scrub a theater crank, or rotate a carved volume until a second silhouette appears. Every drawer has a direct link, an editable parameter, a reversible timeline and a wireframe view.
+Fifty browser-based miniatures about shape, mechanisms, material and time. Fold a lamp, scrub a theater crank, or rotate a carved volume until a second silhouette appears. Every drawer has a direct link, three editable parameters, a reversible timeline, an inspection mode and a result you can pin for comparison.
 
 ## 🔍 Three drawers to start with
 
@@ -14,9 +14,11 @@ Fifty browser-based miniatures about shape, mechanisms, material and time. Fold 
 | [Zoetrope Foundry](https://dmoliveira.github.io/parallax-curio/#35) | Change the stride and trace successive poses around the drum. |
 | [The Two-Faced Sculpture](https://dmoliveira.github.io/parallax-curio/#40) | Adjust the ears and rotate the intersecting silhouettes through ninety degrees. |
 
+[View all 50 actual workshop renders on one sheet](docs/workshops.jpg). Explore the [50 workshop tasks and their source files](docs/WORKSHOPS.md). Try [removing an arch’s keystone](https://dmoliveira.github.io/parallax-curio/#10) or [changing the path of an avalanche](https://dmoliveira.github.io/parallax-curio/#26).
+
 ## ⚙️ Inside the cabinet
 
-[Blood](https://github.com/anomalyco/blood) 0.0.27 compiles the [geometry and motion kernel](kernel/lib.blood) to a freestanding WebAssembly module. [Three.js](https://threejs.org/) r180 renders meshes, lights, shadows and instanced geometry. JavaScript assembles each exhibit and handles interaction. Both the renderer and WASM ship locally. The illustrated banner is concept art and the drawer thumbnails are captures from the actual scenes.
+[Blood](https://github.com/anomalyco/blood) 0.0.27 compiles the [geometry and motion kernel](kernel/lib.blood) to a freestanding WebAssembly module. [Three.js](https://threejs.org/) r180 renders meshes, lights, shadows and instanced geometry. JavaScript assembles each exhibit and handles interaction. [Matter.js](https://brm.io/matter-js/) 0.20.0 resolves contact between the arch stones in two dimensions. The libraries and WASM ship with the site. The illustrated banner is concept art and the drawer thumbnails are captures from the actual scenes.
 
 [Bloodshot](https://github.com/anomalyco/bloodshot) inspired the code-first approach. This edition builds meshes in the browser and has no native Bloodshot or Blender runtime dependency.
 

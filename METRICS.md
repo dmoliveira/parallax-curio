@@ -2,7 +2,35 @@
 
 [Open the searchable drawer report](https://dmoliveira.github.io/parallax-curio/metrics/). The downloadable records retain the individual observations. A drawer number links each observation to its exhibit.
 
-## Blood compiler and runtime
+## v0.3.0 workshop measurements
+
+The published Blood 0.0.27 module came from the measured Linux build. Its first compile took **14.18 s** at **1,286,184 KiB peak RSS**. Repeating the unchanged build took **0.05 s** at **68,264 KiB peak RSS**. The resulting file occupies **5,620 bytes**. Compiler RSS covers the build process, including standard-library work. The toolchain does not break that cost down by library. [Build environment and raw logs](site/metrics/runs/build-52695890644)
+
+The [interactive notebook](https://dmoliveira.github.io/parallax-curio/metrics/) compares five synchronized Chromium frames per workshop against five frames from v0.2 on the same runner. It also provides measured verification duration and preview bytes. [Render samples and environment](site/metrics/runs/render-v3) · [Local scene and seven WASM export measurements](site/metrics/runs/workshop-v3) · [Partial editing intervals](metrics/work.jsonl)
+
+Each drawer’s verification clock starts before navigation and stops after interaction checks and preview capture. Original authoring time is unknown. Local Node samples use one low-priority process per drawer. Thermal observations are macOS pressure categories. CPU temperature in degrees was not sampled.
+
+The [intermediate workshop samples](site/metrics/runs/workshop-preview-cd56a45) preserve the measurements from the visual review before final geometry changes. [Intermediate browser run](https://github.com/dmoliveira/parallax-curio/actions/runs/52694857873)
+
+### Reproducing a run
+
+On macOS, run `nice -n 15 node scripts/measure.mjs my-run` to record all drawers in priority order. Rerunning the same command resumes a compatible partial dataset. Run `node scripts/measure-kernel.mjs` and `node scripts/measure-imports.mjs` separately to print their JSON observations. The [compiler workflow](.github/workflows/blood-metrics.yml) and [browser workflow](.github/workflows/render-metrics.yml) run on GitHub-hosted Linux.
+
+
+
+The median of the 50 drawer frame times rose from 30.6 ms in v0.2 to 204.6 ms in v0.3. All 50 drawers took longer. The largest increase was Portrait in Pinholes (+971.2 ms). The browser checks took 4.70 minutes in total. Local scene workers peaked at 44.8–67.4 MiB RSS.
+
+Each module was loaded in five fresh Node processes on an Apple M5 Pro. Times and memory changes are medians. Blood includes reading and instantiating the WASM file. Three.js includes its core module. These startup costs exclude scene construction, graphics drivers and GPU allocations. A negative heap change can occur when Node collects garbage between samples.
+
+| Module | File bytes | gzip bytes | Load ms | Heap change MiB | RSS change MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blood WASM | 5,620 | 2,374 | 32.69 | -0.27 | 0.94 |
+| Three.js | 720,032 | 179,887 | 900.46 | 2.12 | 6.34 |
+| Matter.js | 83,517 | 25,943 | 34.23 | 0.57 | 1.47 |
+
+## Archived v0.2 measurements
+
+### Blood compiler and runtime
 
 | Measurement | First build | Unchanged repeat |
 | --- | ---: | ---: |

@@ -1,0 +1,179 @@
+{
+  "utc": "2026-12-30T06:46:30.403Z",
+  "node": "v26.15.1",
+  "results": {
+    "blood": {
+      "sizes": [
+        {
+          "file": "curio.wasm",
+          "bytes": 5620,
+          "gzipBytes": 2374
+        }
+      ],
+      "samples": [
+        {
+          "wallMs": 15.964709000000084,
+          "cpuUs": 4044,
+          "heapChangeBytes": -279992,
+          "rssChangeBytes": 983232,
+          "peakProcessRssKiB": 44048,
+          "linearBytes": 1114112,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 32.693832999999984,
+          "cpuUs": 4451,
+          "heapChangeBytes": -271432,
+          "rssChangeBytes": 950416,
+          "peakProcessRssKiB": 44000,
+          "linearBytes": 1114112,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 9.236332999999945,
+          "cpuUs": 3309,
+          "heapChangeBytes": -286192,
+          "rssChangeBytes": 999664,
+          "peakProcessRssKiB": 44016,
+          "linearBytes": 1114112,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 42.42091699999992,
+          "cpuUs": 3165,
+          "heapChangeBytes": -289704,
+          "rssChangeBytes": 983208,
+          "peakProcessRssKiB": 44064,
+          "linearBytes": 1114112,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 37.912250000000085,
+          "cpuUs": 4178,
+          "heapChangeBytes": -1030536,
+          "rssChangeBytes": 1048792,
+          "peakProcessRssKiB": 44240,
+          "linearBytes": 1114112,
+          "thermal": "1"
+        }
+      ]
+    },
+    "three": {
+      "sizes": [
+        {
+          "file": "three.module.min.js",
+          "bytes": 338908,
+          "gzipBytes": 79012
+        },
+        {
+          "file": "three.core.min.js",
+          "bytes": 381124,
+          "gzipBytes": 100875
+        }
+      ],
+      "samples": [
+        {
+          "wallMs": 1125.3767079999998,
+          "cpuUs": 34711,
+          "heapChangeBytes": 2233112,
+          "rssChangeBytes": 6586992,
+          "peakProcessRssKiB": 49952,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 1681.5706659999998,
+          "cpuUs": 41379,
+          "heapChangeBytes": 1535896,
+          "rssChangeBytes": 6521336,
+          "peakProcessRssKiB": 50320,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 900.4558750000001,
+          "cpuUs": 30939,
+          "heapChangeBytes": 2222160,
+          "rssChangeBytes": 6652456,
+          "peakProcessRssKiB": 49968,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 320.879916,
+          "cpuUs": 29774,
+          "heapChangeBytes": 2210016,
+          "rssChangeBytes": 6717968,
+          "peakProcessRssKiB": 50016,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 379.1247500000002,
+          "cpuUs": 29458,
+          "heapChangeBytes": 2255920,
+          "rssChangeBytes": 6767120,
+          "peakProcessRssKiB": 50096,
+          "linearBytes": null,
+          "thermal": "1"
+        }
+      ]
+    },
+    "matter": {
+      "sizes": [
+        {
+          "file": "matter.min.js",
+          "bytes": 83517,
+          "gzipBytes": 25943
+        }
+      ],
+      "samples": [
+        {
+          "wallMs": 9.32162500000004,
+          "cpuUs": 7226,
+          "heapChangeBytes": 586744,
+          "rssChangeBytes": 1474608,
+          "peakProcessRssKiB": 45472,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 747.8732090000001,
+          "cpuUs": 11869,
+          "heapChangeBytes": 595040,
+          "rssChangeBytes": 1589296,
+          "peakProcessRssKiB": 45312,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 34.22966699999995,
+          "cpuUs": 7850,
+          "heapChangeBytes": 604136,
+          "rssChangeBytes": 1556576,
+          "peakProcessRssKiB": 45392,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 19.31729199999998,
+          "cpuUs": 7019,
+          "heapChangeBytes": 595040,
+          "rssChangeBytes": 1425456,
+          "peakProcessRssKiB": 45376,
+          "linearBytes": null,
+          "thermal": "1"
+        },
+        {
+          "wallMs": 205.774042,
+          "cpuUs": 10888,
+          "heapChangeBytes": 586744,
+          "rssChangeBytes": 1540144,
+          "peakProcessRssKiB": 45744,
+          "linearBytes": null,
+          "thermal": "1"
+        }
+      ]
+    }
+  }
+}
