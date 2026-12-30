@@ -32,9 +32,13 @@ jobs:
             /usr/bin/time -v -o "../results/$pass.time" blood build kernel.pose --emit cdylib --target wasm32-unknown-unknown -o "../results/$pass.wasm"
           done
           cmp ../results/{first,repeat}.wasm
+          blood check
+          blood test
           wc -c ../results/first.wasm >> ../results/toolchain.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: blood-build-results
-          path: results/*.t*
+          path: |
+            results/*.t*
+            results/first.wasm

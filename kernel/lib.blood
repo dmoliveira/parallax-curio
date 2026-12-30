@@ -30,3 +30,44 @@ pub fn carve(x: f64, y: f64, z: f64, ear: f64) -> i32 {
     let bird = oval(z,y,-1.0,5.0,6.0,4.0) || oval(z,y,2.0,9.0,2.0,5.0) || oval(z,y,3.0,13.0,2.8,2.0) || (z>3.0 && y==13.0) || (y<4.0 && (z==1.0 || z== -3.0))
     if hare && bird { 1 } else { 0 }
 }
+
+/// Downhill material flux in a finite-volume grid. Each face may draw at most one quarter of stock.
+@export("flux")
+pub fn flux(head_difference: f64, stock: f64, threshold: f64, mobility: f64) -> f64 {
+    let slope = head_difference - threshold
+    if stock <= 0.0 || slope <= 0.0 { return 0.0 }
+    let proposed = slope * mobility
+    let limit = stock * 0.25
+    if proposed < limit { proposed } else { limit }
+}
+
+/// Project a mark from a design plane onto a parallel building face through a fixed eye.
+@export("project")
+pub fn project(mark: f64, eye: f64, eye_depth: f64, plane: f64, face: f64) -> f64 {
+    let denominator = eye_depth - plane
+    if denominator == 0.0 { return mark }
+    eye + (mark - eye) * (eye_depth - face) / denominator
+}
+
+/// Time fraction along a route after taking up slack, saturating at full travel.
+@export("travel")
+pub fn travel(distance: f64, slack: f64, ratio: f64) -> f64 {
+    let d = (distance - slack) * ratio
+    if d < 0.0 { 0.0 } else if d > 1.0 { 1.0 } else { d }
+}
+
+/// Compact-support cubic edit to a lathed profile. Zero slope at both boundaries.
+@export("profile_edit")
+pub fn profile_edit(height: f64, center: f64, width: f64, amount: f64) -> f64 {
+    let d = (height - center) / width
+    let w = 1.0 - d*d
+    if w <= 0.0 { 0.0 } else { amount*w*w*w }
+}
+
+test "limited flux and reversible edits" {
+    assert flux(0.0, 1.0, 0.0, 1.0) == 0.0
+    assert flux(8.0, 1.0, 0.0, 1.0) == 0.25
+    assert project(0.5,0.0,5.0,0.0,0.0) == 0.5
+    assert travel(0.2,0.3,1.0) == 0.0
+    assert profile_edit(0.5,0.5,0.2,0.3) == 0.3
+}
