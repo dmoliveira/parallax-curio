@@ -1,14 +1,14 @@
 // Focus point (x, y, z), azimuth, elevation and orbit distance in scene units.
 export const details = [
   null,
-  ["Lamp pivots",-.74,1.42,0,.29,.27,3.5],
+  ["Lamp pivots",-.74,1.47,0,.29,.33,4.3],
   ["Lantern gallery",0,1.99,0,-.42,.19,2.65],
   ["Cobalt glaze",-.95,1.36,0,.16,.20,3.75],
   ["Wing pleats",.49,.9,0,.32,.86,3.45],
   ["Gutter junctions",0,1.08,.03,-.40,.49,4.3],
   ["Shell chambers",0,1.25,0,-.09,.17,3.85],
   ["Puppet ship",0,1.02,0,.12,.20,4.0],
-  ["Growing tip",-.1,1.63,0,.36,.20,3.8],
+  ["Growing tip",-.10,2.40,0,.36,.16,3.25],
   ["Eyes and brow",0,1.76,.34,.20,.08,2.65],
   ["Keystone",0,1.43,0,.20,.20,3.35],
   ["Wire registration",0,.42,0,-.15,.98,4.45],
@@ -40,7 +40,7 @@ export const details = [
   ["Map creases",0,.57,0,.29,.65,3.8],
   ["Punched brass",0,1.38,.31,.23,.17,3.5],
   ["Glass panes",0,1.86,0,.29,.22,4.0],
-  ["Carved profiles",0,1.75,0,.35,.14,4.55],
+  ["Carved profiles",0,1.75,0,.35,.14,5.65],
   ["Bench and footprints",0,.45,.32,-.31,.61,4.05],
   ["Magician’s hat",.21,1.01,0,-.36,.27,3.15],
   ["Lift shaft",0,1.72,0,.46,.25,4.85],
@@ -50,5 +50,5 @@ export const details = [
   ["Street crossing",0,.40,.14,.51,.59,4.15],
   ["Party reveal",0,1.16,0,.19,.28,4.35],
   ["Bridge hinge",-1.15,.66,0,-.49,.44,3.2],
-  ["Town witnesses",0,.83,0,.48,.55,4.8],
+  ["Town witnesses",-.1,.47,.77,.30,.27,2.85],
 ];
