@@ -79,6 +79,7 @@ export function finishMaterial(m, color, finish, uv = true) {
   }
 }
 const stages = {
+  harbor: { floor:0x516465,back:0x889899,base:0x394d4f,lip:0xb59963 },
   bench: { floor: 0xa39b88, back: 0xb6b1a4, base: 0x77573d, lip: 0xb09366 },
   coast: { floor: 0x81948f, back: 0xafc3bf, base: 0x526b68, lip: 0xc6ac7d },
   earth: { floor: 0x919380, back: 0xb2b59c, base: 0x7c6651, lip: 0x9a876b },
@@ -86,6 +87,7 @@ const stages = {
   optical: { floor: 0x909495, back: 0xaeb5b4, base: 0x424d50, lip: 0xb19363 },
 };
 export function stageStyle(id) {
+  if(id===2)return stages.harbor;
   return stages[
     [2, 5, 19, 22, 25, 28, 39, 49, 50].includes(id)
       ? "coast"

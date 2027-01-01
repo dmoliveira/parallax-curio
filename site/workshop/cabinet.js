@@ -96,6 +96,12 @@ export function lighthouse(s, t, k) {
     const a=i*tau/15,r=.78+.09*Math.sin(i*4.35);
     s.ball(r*Math.cos(a),.109,.80*r*Math.sin(a),.17+.04*Math.sin(i),.073+.026*Math.cos(i),.14, i%2?0x7a7c70:0x5c6967);
   }
+  for(let j=0;j<13;j++){
+    const a=j*2.39996,r=1.12+.36*Math.sin(1.5*j);
+    const x=r*Math.cos(a), z=.82*r*Math.sin(a);
+    const curl=Array.from({length:6},(_,i)=>[x+i*.048,.126+.002*Math.cos(i),z+.024*Math.sin(i*.68+j)]);
+    path(s,curl,.008,0xa6c6bb);
+  }
   for(let j=0;j<10;j++)s.box(-1.52+j*.092,.21,.41,.084,.063,.32,wood);
   for(const x of [-1.49,-.73])for(const z of [.26,.56])
     s.rod([x,.03,z],[x,.32,z],.038,wood);
@@ -181,14 +187,21 @@ export function lighthouse(s, t, k) {
   const inBeam=Math.abs(Math.atan2(Math.sin((yaw-boatAngle)*N),Math.cos((yaw-boatAngle)*N)))/N <= beamWidth;
   for (let i = 0; i < N; i++) {
     let a = yaw + (i * tau) / N;
-    const p = [
-      [0, 2, 0],
-      [2.3 * Math.cos(a - beamWidth), 1.87, 2.3 * Math.sin(a - beamWidth)],
-      [2.3 * Math.cos(a + beamWidth), 2.12, 2.3 * Math.sin(a + beamWidth)],
-    ];
-    s.skin(0, 0, 0, p, [0, 1, 2], 0xffdfa0, "glass");
+    const rays=[],alpha=[],faces=[];
+    for(const [r,f] of [[.19,.31],[.52,.19],[1.32,.085],[2.32,0]]){
+      for(let n=0;n<8;n++){
+        const phi=n*tau/8,side=r*Math.tan(beamWidth)*Math.cos(phi);
+        rays.push([r*Math.cos(a)-side*Math.sin(a),2.015+(.037+r*.048)*Math.sin(phi),r*Math.sin(a)+side*Math.cos(a)]);
+        alpha.push(f);
+      }
+    }
+    for(let band=0;band<3;band++)for(let n=0;n<8;n++){
+      const i=band*8+n,j=band*8+(n+1)%8;
+      faces.push(i,i+8,j,j,i+8,j+8);
+    }
+    s.skin(0,0,0,rays,faces,0xffe0a5,"beam",alpha);
   }
-  boat(s, 1.65, 0.22, 0.75, 0.53);
+  boat(s, 1.65, 0.17, 0.75, 0.53);
   if (q.mode) s.view([1.75, 0.75, 1.35], [0, 1.95, 0]);
   return (
     N +

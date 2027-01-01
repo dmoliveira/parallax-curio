@@ -30,7 +30,10 @@ export function studioTools(root) {
       spec.depthWrite = false;
     }
     if (finish === "silk") spec.roughness = 0.32;
-    const m = new T.MeshStandardMaterial(spec);
+    const m = finish === "beam" ? new T.MeshBasicMaterial({
+      color,vertexColors:true,transparent:true,depthWrite:false,
+      blending:T.AdditiveBlending,side:T.FrontSide,toneMapped:false
+    }) : new T.MeshStandardMaterial(spec);
     m.wireframe = wireframe;
     finishMaterial(m, color, finish);
     materials.set(key, m);
@@ -39,7 +42,7 @@ export function studioTools(root) {
   function add(g, x, y, z, color, finish, disposable = true) {
     const m = new T.Mesh(g, material(color, finish));
     m.position.set(x, y, z);
-    m.castShadow = finish !== "glass";
+    m.castShadow = finish !== "glass" && finish !== "beam";
     m.receiveShadow = true;
     root.add(m);
     temporary.push([m, disposable]);
@@ -108,10 +111,11 @@ export function studioTools(root) {
       root.add(face); temporary.push([face,false]);
     }
   }
-  function skin(x, y, z, points, indices, color, finish) {
+  function skin(x, y, z, points, indices, color, finish, opacity) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(points.flat(), 3));
     g.setIndex(indices);
+    if(opacity)g.setAttribute("color",new T.Float32BufferAttribute(opacity.flatMap(a=>[1,1,1,a]),4));
     g.setAttribute(
       "uv",
       new T.Float32BufferAttribute(
