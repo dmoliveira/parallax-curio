@@ -235,3 +235,15 @@ button[aria-pressed="true"] {
 #closer,#farther{min-width:36px}
 
 #example{display:block;margin-top:16px;color:#244c40;background:#eff3e9;border:1px solid #b5c7ad}
+
+#quality-open{border:0;padding:0;color:inherit;font:inherit;background:none;text-decoration:underline}
+#quality-panel{width:min(24rem,90vw);padding:1.6rem;border:1px solid #bcae92;border-radius:8px;color:#203e34;background:#fffaf0}
+#quality-panel::backdrop{background:#102a23a6}
+#quality-panel h2{margin:0 0 1rem}
+#quality-panel label{display:grid;gap:.3rem;margin:.8rem 0}
+#quality-panel select{padding:.42rem;font:inherit;color:inherit}
+#quality-panel .access{display:flex;align-items:center}
+#quality-panel footer{display:flex;gap:.5rem}
+#quality-panel button[type=submit]{background:#214f42;color:white}
+.large-type #detail aside label,.large-type #brief,.large-type #observation,.large-type button,.large-type #quality-panel label{font-size:1.12rem}
+@media(max-width:420px){header{flex-wrap:wrap;gap:.35rem}header nav{flex-wrap:wrap}}

@@ -150,13 +150,19 @@ export async function stage(canvas) {
     if (flat) m.rotation.x = Math.PI / 2;
     return m;
   }
-  const vessels = [];
+  const vessels = [], pottery = new Map();
   function lathe(x, z, k, c, scale = 1, distort) {
     const pot = currentId === 3,
       params = x < 0 ? controls : { k, b: 0.5, c: 0.5, edit: profile_edit };
     const profile = (h) =>
       pot ? vesselRadius(radius, h, params) : radius(h, k);
     flush();
+    const signature=pot ? [k,params.b,params.c,z,scale,c].join("/") : null;
+    if(pot){
+      const retained=pottery.get(x);
+      if(retained?.signature===signature){retained.mesh.material.wireframe=wire;return;}
+      if(retained){root.remove(retained.mesh);retained.mesh.geometry.dispose();retained.mesh.material.dispose();}
+    }
     const pts = [];
     for (let j = 0; j <= 40; j++) {
       let h = j / 40;
@@ -208,10 +214,12 @@ export async function stage(canvas) {
     m.scale.setScalar(scale);
     m.castShadow = true;
     root.add(m);
-    vessels.push(m);
+    if(pot)pottery.set(x,{signature,mesh:m});else vessels.push(m);
   }
   function clear() {
     flush();
+    for(const {mesh} of pottery.values()){root.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
+    pottery.clear();
     for (let b of batches.values()) {
       if (b.mesh) {
         root.remove(b.mesh);
@@ -230,6 +238,7 @@ export async function stage(canvas) {
       }
     root.rotation.set(0, 0, 0);
   }
+  let quality={scale:1.7,shadow:1024,probe:128};
   let reflection, reflectionKey, preparedKey, shot, observation;
   let width = 0,
     heightPixels = 0;
@@ -424,7 +433,7 @@ export async function stage(canvas) {
         reflection ??= new T.CubeCamera(
           0.05,
           20,
-          new T.WebGLCubeRenderTarget(128),
+          new T.WebGLCubeRenderTarget(quality.probe),
         );
         reflection.position.set(0, 1, 0);
         const vessel = vessels[0] || studio.first();
@@ -475,7 +484,7 @@ export async function stage(canvas) {
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (previous) {
+    if (previous && !shot && !(currentId===38 && controls.mode)) {
       angle -= (e.clientX - previous[0]) * 0.012;
       height = Math.max(
         -0.06,
@@ -487,6 +496,21 @@ export async function stage(canvas) {
   };
   canvas.onpointerup = canvas.onpointercancel = () => (previous = null);
   return {
+    setQuality(next) {
+      const ratio = next.scale<1 ? Math.min(devicePixelRatio,1)*next.scale : Math.min(devicePixelRatio,next.scale);
+      if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+      if(next.shadow!==quality.shadow){
+        for(const [lamp,size] of [[light,next.shadow],[secondProjector,Math.max(512,next.shadow/2)]]){
+          lamp.shadow.map?.dispose();lamp.shadow.map=null;
+          lamp.shadow.mapSize.set(size,size);
+        }
+        renderer.shadowMap.needsUpdate=true;
+      }
+      if(next.probe!==quality.probe && reflection){
+        reflection.renderTarget.dispose();reflection=undefined;reflectionKey=undefined;
+      }
+      quality=next;
+    },
     fixedView() { return Boolean(shot || (currentId===38 && controls.mode)); },
     metrics() {
       return {

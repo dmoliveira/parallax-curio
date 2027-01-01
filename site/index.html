@@ -9,10 +9,21 @@
   <header>
     <a href="#">Parallax Curio</a>
     <nav>
-      <a href="#collection">Collection</a><a href="./metrics/">Metrics</a
+      <button id="quality-open" aria-haspopup="dialog">Display</button><a href="#collection">Collection</a><a href="./metrics/">Metrics</a
       ><a href="https://github.com/dmoliveira/parallax-curio">Source ↗</a>
     </nav>
   </header>
+  <dialog id="quality-panel" aria-labelledby="quality-title">
+    <form id="quality-form">
+      <h2 id="quality-title">Display settings</h2>
+      <label>Graphics preset<select id="preset"><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option><option>Custom</option></select></label>
+      <label>Render resolution<select id="scale"><option value="0.7">70%</option><option value="1">Native · up to 1×</option><option value="1.7">Native · up to 1.7×</option><option value="2">Native · up to 2×</option></select></label>
+      <label>Shadow map<select id="shadow"><option>512</option><option>1024</option><option>2048</option></select></label>
+      <label>Reflection detail<select id="probe"><option>64</option><option>96</option><option>128</option><option>256</option></select></label>
+      <label class="access"><input type="checkbox" id="large-type"> Larger interface text</label>
+      <footer><button type="button" id="quality-default">Defaults</button><button type="button" id="quality-cancel">Cancel</button><button type="submit">Apply</button></footer>
+    </form>
+  </dialog>
   <main>
     <section id="home">
       <div class="hero">

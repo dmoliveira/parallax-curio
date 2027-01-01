@@ -93,6 +93,22 @@ export function lighthouse(s, t, k) {
     [0.44, 1.78],
   ];
   s.turned(0, 0.05, 0, tower, white);
+  // Tidal rock shelf, entry stair and salt-darkened gallery brackets.
+  const shelves = [[-.22,.05,-.08,.97,.10,.81],[-.67,.04,.39,.52,.08,.34],[.56,.025,.16,.48,.07,.38]];
+  for(const [x,y,z,w,h,d] of shelves)s.ball(x,y,z,w,h,d,0x666e69);
+  const door=[[-.115,0],[.115,0],[.115,.27],[.085,.34],[0,.37],[-.085,.34],[-.115,.27]];
+  s.plaque(0,.20,.615,door,.047,0x3e5454);
+  for(let j=0;j<3;j++)s.box(0,.09+j*.04,.94-j*.10,.39-j*.028,.11+j*.035,.16,0x998b75);
+  for(let j=0;j<8;j++){
+    const a=tau*j/8,c=Math.cos(a),v=Math.sin(a);
+    s.rod([c*.445,1.45,v*.445],[c*.55,1.67,v*.55],.023,iron);
+    s.rod([c*.396,1.79,v*.396],[c*.396,2.23,v*.396],.017,iron);
+  }
+  for(const [y,r] of [[.81,.55],[1.26,.49]]){
+    s.box(0,y,r,.147,.198,.042,wood);
+    s.box(0,y,r+.025,.099,.15,.026,0x4b7376);
+    s.box(0,y-.112,r+.015,.18,.026,.077,white);
+  }
   for (let j = 0; j < 3; j++)
     s.turned(
       0,

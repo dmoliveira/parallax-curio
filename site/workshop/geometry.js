@@ -2,7 +2,8 @@ import * as T from "../assets/three.module.min.js";
 import { finishMaterial } from "./finishes.js";
 import { glazeCanvas } from "./ceramics.js";
 export function studioTools(root) {
-  let wireframe = false;
+  let wireframe = false, turnedSlot = 0;
+  const turnedParts=[];
   const temporary = [],
     materials = new Map(),
     shapes = new Map(), masks = new Map();
@@ -45,17 +46,14 @@ export function studioTools(root) {
     return m;
   }
   function turned(x, y, z, profile, color, finish, segments = 56) {
-    return add(
-      new T.LatheGeometry(
-        profile.map(([r, h]) => new T.Vector2(Math.max(0.0001, r), h)),
-        segments,
-      ),
-      x,
-      y,
-      z,
-      color,
-      finish,
-    );
+    const slot=turnedSlot++, key=JSON.stringify([segments,profile]);
+    let part=turnedParts[slot];
+    if(part?.key!==key){
+      part?.geometry.dispose();
+      const geometry=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(Math.max(.0001,r),h)),segments);
+      part=turnedParts[slot]={key,geometry};
+    }
+    return add(part.geometry,x,y,z,color,finish,false);
   }
   function plaque(x, y, z, outline, depth, color, finish, holes = []) {
     const key = JSON.stringify([outline, depth, holes]);
@@ -126,6 +124,7 @@ export function studioTools(root) {
   }
   function clear(wire) {
     wireframe = wire;
+    turnedSlot=0;
     for (const [m, disposable] of temporary) {
       root.remove(m);
       if (disposable) m.geometry.dispose();
@@ -142,6 +141,8 @@ export function studioTools(root) {
     glaze,
     reset() {
       clear(false);
+      for(const part of turnedParts)part.geometry.dispose();
+      turnedParts.length=0;
       for (const g of shapes.values()) g.dispose();
       shapes.clear();
       for(const {g,m,mask} of masks.values()){g.dispose();m.dispose();mask.dispose()}

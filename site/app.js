@@ -1,3 +1,4 @@
+import { setupQuality } from "./quality.js";
 import { examples } from "./workshop/examples.js";
 import { openingPose } from "./workshop/views.js";
 import { exhibits } from "./catalog.js";
@@ -11,7 +12,8 @@ let engine,
   active,
   playing = false,
   wire = false,
-  last = 0,
+  playbackStart = 0,
+  initialPhase = 0,
   timer = 0;
 function cards() {
   const q = $("search").value.toLowerCase();
@@ -123,6 +125,7 @@ async function route() {
   try {
     engine = await (ready ??= import("./stage.js").then(m=>m.stage(canvas)));
     if (active !== e) return;
+    engine.setQuality(displaySettings);
     engine.clear();
     engine.reset(e.id);
     engine.wire((wire = false));
@@ -188,7 +191,8 @@ $("inspect").onclick = () => {
 $("edit-b").oninput = $("edit-c").oninput = draw;
 $("section").onchange=cards;
 $("search").oninput = cards;
-$("time").oninput = $("value").oninput = draw;
+$("value").oninput = draw;
+$("time").oninput = () => { initialPhase=+$("time").value; playbackStart=performance.now(); draw(); };
 canvas.addEventListener("orbit", draw);
 for(const [id,factor] of [["closer",.84],["farther",1/.84]]) $(id).onclick=()=>{if(engine){engine.magnify(factor);draw()}};
 
@@ -208,18 +212,20 @@ $("wire").onclick = () => {
 $("play").onclick = () => {
   playing = !playing;
   $("play").textContent = playing ? "Pause" : "Play";
-  last = performance.now();
+  playbackStart = performance.now();
+  initialPhase = +$("time").value;
   cancelAnimationFrame(timer);
   if (playing) timer = requestAnimationFrame(tick);
 };
 function tick(now) {
-  if (active && playing && now - last > 32) {
-    $("time").value = (+$("time").value + Math.min(now - last, 100) / 8) % 1001;
-    last = now;
+  if (active && playing) {
+    $("time").value = (initialPhase + Math.max(0,now-playbackStart)/8) % 1000;
     draw();
   }
   if (playing && active) timer = requestAnimationFrame(tick);
 }
+let displaySettings;
+setupQuality(state=>{displaySettings=state;if(engine){engine.setQuality(state);draw()}});
 cards();
 route();
 onhashchange = route;
