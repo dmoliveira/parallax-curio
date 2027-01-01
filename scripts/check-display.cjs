@@ -11,8 +11,13 @@ const path=require("node:path");
   try{
     for(const variant of ["reference","current"]){
       const base=process.env[variant==="reference"?"CURIO_REFERENCE":"CURIO_CURRENT"] || (variant==="reference"?"http://localhost:8091":"http://localhost:8090");
-      const ids=hardware?[3,36,40]:Array.from({length:50},(_,i)=>i+1);
+      const ids=process.env.CURIO_DRAWERS ? process.env.CURIO_DRAWERS.split(",").map(Number) : hardware?[3,36,40]:Array.from({length:50},(_,i)=>i+1);
       for(const id of ids){
+        if(hardware){
+          const state=require("node:child_process").execFileSync("osascript",["-l","JavaScript","-e","ObjC.import('Foundation'); Number($.NSProcessInfo.processInfo.thermalState)"],{encoding:"utf8"}).trim();
+          if(!["0","1"].includes(state))throw Error("Paused for thermal pressure "+state);
+          await new Promise(resolve=>setTimeout(resolve,state==="0"?1200:3200));
+        }
         const context=await browser.newContext({viewport:{width:1000,height:720},deviceScaleFactor:1});
         try{
           const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
@@ -50,6 +55,8 @@ const path=require("node:path");
               await page.uncheck("#large-type");await page.click('#quality-form [type=submit]');
             }
           }
+          await page.addStyleTag({content:".viewport{width:480px!important;height:360px!important;min-height:360px!important}"});
+          await page.evaluate(()=>dispatchEvent(new Event("resize")));
           await page.click("#reset");
           if(id===2 || id===3)await page.locator("canvas").first().screenshot({path:path.join(dest,variant+"-"+id+".png")});
           const stress=[3,36,40].includes(id), presets=variant==="current" && stress?["High","Low"]:["High"];
@@ -73,6 +80,40 @@ const path=require("node:path");
               }
               return {device,width:canvas.width,height:canvas.height,samples,intervals};
             },{stress});
+            if(record.width!==Math.floor(480*(name==="Low"?.7:1)) || record.height!==Math.floor(360*(name==="Low"?.7:1)))throw Error("Unexpected canvas "+record.width+"x"+record.height+" "+name);
+            if(hardware){
+              record.playback=await page.evaluate(async ()=>{
+                const slider=document.querySelector("#time"), play=document.querySelector("#play");
+                const frames=[]; let previous=slider.value, prior, first;
+                play.click();
+                const start=performance.now();
+                for(let i=0;i<540 && frames.length<90;i++){
+                  const now=await new Promise(requestAnimationFrame);
+                  if(previous!==slider.value){
+                    if(prior!==undefined)frames.push(now-prior);
+                    else first=now-start;
+                    prior=now;previous=slider.value;
+                  }
+                  if(now-start>7000)break;
+                }
+                play.click();
+                return {firstResponseMs:first,frames};
+              });
+              if(id===3 && name==="High"){
+                record.clockReplay=await page.evaluate(()=>{
+                  const native=requestAnimationFrame, cancel=cancelAnimationFrame, play=document.querySelector("#play"),slider=document.querySelector("#time");
+                  let next;
+                  try {
+                    window.requestAnimationFrame=cb=>{next=cb;return 1};
+                    window.cancelAnimationFrame=()=>{next=undefined};
+                    slider.value=0;slider.dispatchEvent(new Event("input"));
+                    play.click();const start=performance.now(),trace=[];
+                    for(let n=1;n<=40;n++){next(start+n*200);trace.push(+slider.value)}
+                    play.click();return trace;
+                  } finally {window.requestAnimationFrame=native;window.cancelAnimationFrame=cancel;}
+                });
+              }
+            }
             if(hardware && /swiftshader|llvmpipe/i.test(record.device))throw Error("Software fallback: "+record.device);
             if(errors.length)throw Error(errors.join(", "));
             fs.appendFileSync(path.join(dest,"samples.jsonl"),JSON.stringify({id,variant,preset:name,coldMs,dimensions,expected,browser:browser.version(),...record})+"\n");

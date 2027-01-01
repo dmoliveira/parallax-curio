@@ -150,17 +150,18 @@ export async function stage(canvas) {
     if (flat) m.rotation.x = Math.PI / 2;
     return m;
   }
-  const vessels = [], pottery = new Map();
+  const vessels = [], staticLathes = new Map();
   function lathe(x, z, k, c, scale = 1, distort) {
     const pot = currentId === 3,
       params = x < 0 ? controls : { k, b: 0.5, c: 0.5, edit: profile_edit };
     const profile = (h) =>
       pot ? vesselRadius(radius, h, params) : radius(h, k);
     flush();
-    const signature=pot ? [k,params.b,params.c,z,scale,c].join("/") : null;
-    if(pot){
-      const retained=pottery.get(x);
-      if(retained?.signature===signature){retained.mesh.material.wireframe=wire;return;}
+    const reusable=pot || currentId===36;
+    const signature=reusable ? [k,params.b,params.c,z,scale,c].join("/") : null;
+    if(reusable){
+      const retained=staticLathes.get(x);
+      if(retained?.signature===signature){retained.mesh.material.wireframe=wire;retained.mesh.visible=true;return;}
       if(retained){root.remove(retained.mesh);retained.mesh.geometry.dispose();retained.mesh.material.dispose();}
     }
     const pts = [];
@@ -214,12 +215,12 @@ export async function stage(canvas) {
     m.scale.setScalar(scale);
     m.castShadow = true;
     root.add(m);
-    if(pot)pottery.set(x,{signature,mesh:m});else vessels.push(m);
+    if(reusable)staticLathes.set(x,{signature,mesh:m});else vessels.push(m);
   }
   function clear() {
     flush();
-    for(const {mesh} of pottery.values()){root.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
-    pottery.clear();
+    for(const {mesh} of staticLathes.values()){root.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
+    staticLathes.clear();
     for (let b of batches.values()) {
       if (b.mesh) {
         root.remove(b.mesh);
@@ -228,6 +229,7 @@ export async function stage(canvas) {
       b.material.dispose();
     }
     batches.clear();
+    spoonFinish?.dispose();spoonFinish=undefined;
     reflectionKey = undefined;
     preparedKey = undefined;
     studio.reset();
@@ -239,6 +241,7 @@ export async function stage(canvas) {
     root.rotation.set(0, 0, 0);
   }
   let quality={scale:1.7,shadow:1024,probe:128};
+  let spoonFinish;
   let reflection, reflectionKey, preparedKey, shot, observation;
   let width = 0,
     heightPixels = 0;
@@ -263,6 +266,7 @@ export async function stage(canvas) {
         ...extra,
       };
       studio.clear(wire);
+      for (const {mesh} of staticLathes.values()) mesh.visible=false;
       while (vessels.length) {
         let m = vessels.pop();
         root.remove(m);
@@ -436,7 +440,12 @@ export async function stage(canvas) {
           new T.WebGLCubeRenderTarget(quality.probe),
         );
         reflection.position.set(0, 1, 0);
-        const vessel = vessels[0] || studio.first();
+        const vessel = controls.mode ? studio.first() : staticLathes.get(0).mesh;
+        if(controls.mode){
+          spoonFinish ??= vessel.material.clone();
+          spoonFinish.wireframe=wire;
+          vessel.material=spoonFinish;
+        }
         const key = [t, k, controls.b, controls.c, controls.mode, wire].join(
           "/",
         );
@@ -444,6 +453,7 @@ export async function stage(canvas) {
           vessel.visible = false;
           reflection.update(renderer, scene);
           vessel.visible = true;
+          renderer.shadowMap.needsUpdate=true;
           reflectionKey = key;
         }
         vessel.material.envMap = reflection.renderTarget.texture;
