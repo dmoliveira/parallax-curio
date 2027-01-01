@@ -2,6 +2,10 @@ name: Drawer render metrics
 on:
   workflow_dispatch:
     inputs:
+      detail_review:
+        description: Capture detail studies and measure matched v0.5 views
+        type: boolean
+        default: false
       display_review:
         description: Compare display settings and frame pacing with v0.4
         type: boolean
@@ -25,10 +29,11 @@ jobs:
       - run: "$RUNNER_TEMP/curio-browser/node_modules/.bin/playwright install --with-deps chromium"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.display_review && 'v0.4.0' || 'v0.3.0' }}
+          ref: ${{ inputs.detail_review && 'v0.5.0' || inputs.display_review && 'v0.4.0' || 'v0.3.0' }}
           path: reference
       - name: Inspect fifty drawers in isolated browser contexts
         env:
+          DETAIL_REVIEW: ${{ inputs.detail_review }}
           DISPLAY_REVIEW: ${{ inputs.display_review }}
           CURIO_DRAWERS: ${{ inputs.drawers }}
         run: |
@@ -36,6 +41,7 @@ jobs:
           python3 -m http.server 8090 -d site > "$RUNNER_TEMP/server.log" 2>&1 &
           python3 -m http.server 8091 -d reference/site > "$RUNNER_TEMP/reference.log" 2>&1 &
           export NODE_PATH="$RUNNER_TEMP/curio-browser/node_modules"
+          if [ "$DETAIL_REVIEW" = true ]; then node scripts/check-details.cjs; exit; fi
           if [ "$DISPLAY_REVIEW" = true ]; then node scripts/check-display.cjs; exit; fi
           CURIO_VARIANT=reference CURIO_URL=http://127.0.0.1:8091 node scripts/render-metrics.cjs
           NODE_PATH="$RUNNER_TEMP/curio-browser/node_modules" node scripts/render-metrics.cjs

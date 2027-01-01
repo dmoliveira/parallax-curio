@@ -36,6 +36,17 @@ function person(s, x, y, z, size, color, heading = 0) {
     ],
     color,
   );
+  const right=[Math.cos(heading),-Math.sin(heading)],front=[Math.sin(heading),Math.cos(heading)];
+  const point=(side,up,forward)=>[x+h*(side*right[0]+forward*front[0]),y+h*up,z+h*(side*right[1]+forward*front[1])];
+  for(const side of [-1,1]){
+    const shoulder=point(side*.122,.625,0),elbow=point(side*.192,.486,-side*.035),hand=point(side*.18,.392,.055);
+    s.rod(shoulder,elbow,.046*h,color);s.rod(elbow,hand,.039*h,color);
+    s.ball(...hand,.041*h,.048*h,.043*h,0xc6a080);
+    const boot=s.ball(...point(side*.09,.029,.043),.059*h,.044*h,.103*h,iron);
+    boot.rotation.y=heading;
+  }
+  s.ring(x,y+.64*h,z,.104*h,.022*h,white,true);
+  s.ball(...point(0,.82,.108),.027*h,.031*h,.028*h,0xc6a080);
   s.ball(x, y + 0.82 * h, z, 0.105 * h, 0.129 * h, 0.11 * h, 0xc6a080);
   s.ball(
     x + 0.032 * h * Math.sin(heading),
@@ -85,7 +96,7 @@ export function steps(s, t, k) {
       m.rotation.y = d * 0.6;
     }
     let [x, z] = P(d, t);
-    person(s, x, 0.06, z, 0.84, d > 0 ? blue : red);
+    person(s, x, 0.06, z, 0.84, d > 0 ? blue : red,d>0?-Math.PI/2:Math.PI/2);
   }
   const [a, b] = [-1, 1].map((d) => P(d, meeting)),
     ok = Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.37,
@@ -124,10 +135,17 @@ export function magician(s, t, k) {
     iron,
     "silk",
   );
+  s.ring(.21,.81,0,.27,.027,red,true);
   if (t >= swap) {
-    s.ball(0.21, 0.99, 0, 0.17, 0.22, 0.16, white);
-    for (let d of [-1, 1])
-      s.ball(0.21 + d * 0.075, 1.23, 0.025, 0.044, 0.18, 0.06, white);
+    s.ball(.21,.96,0,.166,.21,.136,white);
+    s.ball(.21,1.14,.045,.137,.137,.126,white);
+    for(const side of [-1,1]){
+      s.ball(.21+side*.061,1.34,.038,.043,.153,.039,white).rotation.z=-side*.14;
+      s.ball(.21+side*.066,1.35,.071,.019,.108,.012,0xd5a295).rotation.z=-side*.14;
+      s.ball(.21+side*.075,1.157,.145,.022,.024,.017,iron);
+      s.ball(.21+side*.113,.93,.123,.055,.043,.067,white);
+    }
+    s.ball(.21,1.11,.17,.026,.019,.016,0xb87e71);
   }
   s.plaque(
     screenX,
@@ -492,6 +510,15 @@ export function bridge(s, t, k) {
   const rail=u=>.13+(.18+.20*q.c)*Math.sin(Math.PI*u);
   for(const z of [-.3,.3]){const pts=[];for(let j=0;j<=20;j++){const u=j/20,h=rail(u),x=A[0]+L*u*Math.cos(b)-h*Math.sin(b),y=A[1]+L*u*Math.sin(b)+h*Math.cos(b);pts.push([x,y,z]);if(j%4===0)path(s,[[A[0]+L*u*Math.cos(b),A[1]+L*u*Math.sin(b),z],[x,y,z]],.021,brass)}path(s,pts,.028,brass)}
   for (let d of [-1, 1]) s.box(d * 1.5, 0.31, 0, 0.68, 0.6, 0.93, white);
+  for(const z of [-.36,.36]){
+    s.ring(A[0],A[1],z,.15,.034,iron,false);
+    s.ball(A[0],A[1],z,.073,.073,.038,brass);
+  }
+  for(let j=1;j<13;j++){
+    const u=j/13;
+    s.rod([A[0]+L*u*Math.cos(b)-.057*Math.sin(b),A[1]+L*u*Math.sin(b)+.057*Math.cos(b),-.29],
+          [A[0]+L*u*Math.cos(b)-.057*Math.sin(b),A[1]+L*u*Math.sin(b)+.057*Math.cos(b),.29],.009,0x674839);
+  }
   const end = pencil(b);
   path(s, [B, pivot, end], 0.028, brass);
   s.ball(...end, 0.046, 0.046, 0.046, iron);

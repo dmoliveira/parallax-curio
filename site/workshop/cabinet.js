@@ -35,6 +35,14 @@ export function lamp(s, t, k) {
     s.box(0, (lid + 0.08) / 2, d * 0.61, 3.35, lid - 0.08, 0.055, red);
     s.box(d * 1.65, (lid + 0.08) / 2, 0, 0.065, lid - 0.08, 1.25, red);
   }
+  for(const d of [-1,1]){
+    s.rod([-1.64,lid,d*.61],[1.64,lid,d*.61],.029,brass);
+    s.rod([d*1.65,lid,-.60],[d*1.65,lid,.60],.029,brass);
+    s.rod([d*1.08-.17,lid,-.62],[d*1.08+.17,lid,-.62],.055,iron);
+    for(const x of [-1.50,1.50])s.ball(x,lid-.115,d*.644,.029,.029,.012,brass);
+  }
+  s.box(0,lid-.14,.649,.28,.21,.023,brass);
+  s.box(0,lid-.13,.675,.14,.09,.022,iron);
   const cover = s.box(
     0,
     lid + 0.63 * Math.sin(t * 1.53),
@@ -69,6 +77,8 @@ export function lamp(s, t, k) {
     brass,
     "brass",
   );
+  s.ring(end[0],end[1]-.14,0,.293,.019,brass,true);
+  s.ball(end[0],end[1]-.086,0,.118,.082,.118,0xffedc4);
   const clearance = lid - Math.max(elbow[1] + 0.12, end[1] + 0.12);
   if (q.mode) s.box(0, lid, 0, 3.2, 0.013, 1.2, green);
   return (

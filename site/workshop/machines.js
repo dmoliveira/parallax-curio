@@ -76,6 +76,17 @@ export function gears(s, t, k) {
   const ratio = (a) => (1 - e * e) / (1 + e * e - 2 * e * Math.cos(a)),
     out = (a) =>
       2 * Math.atan2((1 + e) * Math.sin(a / 2), (1 - e) * Math.cos(a / 2));
+  s.box(0,.105,-.31,3.42,.21,.89,wood);
+  for(const side of [-1,1]){
+    const x=side*D/2;
+    s.plaque(x,.19,-.61,[[-.26,0],[.26,0],[.17,.94],[.12,1.13],[-.12,1.13],[-.17,.94]],.16,0x3d5654);
+    s.rod([x,1.20,-.65],[x,1.20,.13],.085,iron);
+    s.ring(x,1.2,-.44,.13,.036,brass,false);
+    for(const dx of [-.21,.21])s.ball(x+dx,.216,-.41,.042,.018,.042,brass);
+  }
+  const crankEnd=[-D/2+.42*Math.cos(input),1.20-.42*Math.sin(input),.24];
+  s.rod([-D/2,1.2,.24],crankEnd,.034,iron);
+  s.rod(crankEnd,[crankEnd[0],crankEnd[1],.43],.045,wood);
   for (const side of [-1, 1]) {
     let points = [];
     for (let i = 0; i < 144; i++) {
@@ -128,6 +139,7 @@ export function gears(s, t, k) {
     0.12,
     red,
   );
+  s.ball(1.58,1.90+h*Math.sin(a),.294,.04,.04,.013,iron);
   if (q.mode)
     path(
       s,
@@ -345,6 +357,14 @@ export function race(s, t, k) {
       );
     for (let j = 0; j < 65; j += 8)
       s.rod([pts[j][0], 0.03, pts[j][2]], [...pts[j]], 0.033, wood);
+    for(let j=0;j<65;j+=8){
+      const [x,y,z]=pts[j];
+      s.box(x,y-.042,z,.064,.058,.28,iron);
+      s.box(x,.032,z,.12,.064,.19,wood);
+    }
+    const [fx,fy,fz]=pts.at(-1);
+    s.rod([fx,fy-.02,fz-.23],[fx,fy+.52,fz-.23],.022,iron);
+    for(let band=0;band<4;band++)s.box(fx-.095+band*.046,fy+.46,fz-.23,.046,.094,.016,band%2?iron:white);
     const elapsed = t * 4,
       j = clock.findIndex((v) => v >= elapsed);
     const pos =
@@ -460,6 +480,11 @@ export function ferry(s, t, k) {
     clear = x > 0.46 + 0.45 * q.c;
   boat(s, x, 0.42, 0.63, 0.69);
   s.box(1.35, 0.22, 0, 1.55, 0.28, 1.2, wood);
+  for(let j=0;j<12;j++)s.box(.65+j*.126,.375,0,.116,.034,1.18,j%3===0?0x795345:wood);
+  for(const bx of [.72,1.96])for(const bz of [-.48,.48]){
+    s.rod([bx,.035,bz],[bx,.49,bz],.072,wood);
+    s.ring(bx,.45,bz,.077,.014,iron,true);
+  }
   for (let d of [-1, 1]) {
     s.rod([1.5, 0.25, d * 0.45], [1.5, 1.8, d * 0.45], 0.055, wood);
     s.ring(1.5, 1.71, d * 0.45, 0.135, 0.035, brass);

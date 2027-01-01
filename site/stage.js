@@ -1,3 +1,4 @@
+import { details } from "./workshop/details.js";
 import * as T from "./assets/three.module.min.js";
 import { RoundedBoxGeometry } from "./assets/RoundedBoxGeometry.js";
 import { finishMaterial, stageStyle } from "./workshop/finishes.js";
@@ -94,6 +95,10 @@ export async function stage(canvas) {
     angle = 0.46,
     height = 0.26,
     zoom = 6.5, aim = 1.15;
+  let centerX=0,centerZ=0,wideView;
+  function leaveDetail(){
+    if(wideView){[angle,height,zoom,aim,centerX,centerZ]=wideView;wideView=undefined}
+  }
   function flush() {
     if (!pending) return;
     obj.updateMatrix();
@@ -460,16 +465,17 @@ export async function stage(canvas) {
         vessel.material.metalness = 1;
         vessel.material.roughness = 0.09;
       }
+      if(shot || (id===38 && controls.mode))leaveDetail();
       camera.zoom = shot ? openingViews[id][2]/zoom : 1;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       let dist = zoom * Math.max(1, 1.15 / camera.aspect);
       camera.position.set(
-        dist * Math.sin(angle) * Math.cos(height),
+        centerX + dist * Math.sin(angle) * Math.cos(height),
         aim + dist * Math.sin(height),
-        dist * Math.cos(angle) * Math.cos(height),
+        centerZ + dist * Math.cos(angle) * Math.cos(height),
       );
-      camera.lookAt(0, aim, 0);
+      camera.lookAt(centerX, aim, centerZ);
       if (shot) {
         camera.position.fromArray(shot.eye);
         camera.lookAt(...shot.target);
@@ -521,6 +527,12 @@ export async function stage(canvas) {
       }
       quality=next;
     },
+    detailActive:()=>Boolean(wideView),
+    toggleDetail(id) {
+      if(wideView){leaveDetail();return}
+      wideView=[angle,height,zoom,aim,centerX,centerZ];
+      [,centerX,aim,centerZ,angle,height,zoom]=details[id];
+    },
     fixedView() { return Boolean(shot || (currentId===38 && controls.mode)); },
     metrics() {
       return {
@@ -538,8 +550,9 @@ export async function stage(canvas) {
     rotate(v) {
       angle += v;
     },
-    magnify(factor) { zoom = Math.min(13,Math.max(3.1, zoom*factor)); },
+    magnify(factor) { zoom = Math.min(13,Math.max(wideView?1.6:3.1, zoom*factor)); },
     reset(id = currentId) {
+      wideView=undefined;centerX=centerZ=0;
       [angle,height,zoom,aim] = openingViews[id];
     },
   };

@@ -1,3 +1,4 @@
+import { details } from "./workshop/details.js";
 import { setupQuality } from "./quality.js";
 import { examples } from "./workshop/examples.js";
 import { openingPose } from "./workshop/views.js";
@@ -66,6 +67,10 @@ function draw() {
     },
   );
   $("left").disabled=$("right").disabled=engine.fixedView();
+  const close=$("detail-view");
+  close.disabled=engine.fixedView();
+  close.setAttribute("aria-pressed",String(engine.detailActive()));
+  close.textContent=engine.detailActive()?"Return to wide view":"Close-up · "+details[active.id][0];
   $("observation").textContent = observation;
   lastSubmitMs = performance.now() - start;
   reportFrame();
@@ -139,6 +144,7 @@ async function route() {
     console.error(err);
   }
 }
+$("detail-view").onclick=()=>{if(engine && active && !engine.fixedView()){engine.toggleDetail(active.id);draw()}};
 $("pin").onclick = () => {
   if (!engine) return;
   $("pinned").querySelector("img").src = canvas.toDataURL("image/webp", 0.88);

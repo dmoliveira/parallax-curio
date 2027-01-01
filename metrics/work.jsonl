@@ -1,3 +1,5 @@
 {"id": 3, "summary": "Three-point vessel profile, glaze and studio tooling", "started": "2026-12-30T06:03:43.352Z", "ended": "2026-12-30T06:04:41.327Z", "elapsedSeconds": 57.975, "scope": "partial editing interval"}
 {"id": 35, "summary": "Articulated vault poses, shutter and individual frame correction", "started": "2026-12-30T06:05:36.298Z", "ended": "2026-12-30T06:05:36.998Z", "elapsedSeconds": 0.7, "scope": "file-write interval only"}
 {"id": 40, "summary": "Dual silhouette reconstruction, continuous contour and third projection", "started": "2026-12-30T06:05:38.126Z", "ended": "2026-12-30T06:05:39.003Z", "elapsedSeconds": 0.877, "scope": "file-write interval only"}
+{"id": 1, "summary": "Model rolled tin rim, latch, hinge knuckles and shade interior", "started": "2027-01-01T03:41:57.770Z", "ended": "2027-01-01T03:41:59.997Z", "elapsedSeconds": 2.227, "scope": "file-edit interval only"}
+{"id": 12, "summary": "Model shaft bearings, mounting frame, crank and follower eye", "started": "2027-01-01T03:42:00.955Z", "ended": "2027-01-01T03:42:01.954Z", "elapsedSeconds": 0.999, "scope": "file-edit interval only"}
