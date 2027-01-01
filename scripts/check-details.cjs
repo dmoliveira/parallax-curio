@@ -47,6 +47,12 @@ const {chromium} = require("playwright");
           await page.click("#detail-view");await page.click("#example");
           assert.equal(await page.getAttribute("#detail-view","aria-pressed"),"false");
           assert.equal(await page.isDisabled("#detail-view"),await page.isDisabled("#left"));
+          if(id===32 || id===14){
+            await page.click("#reset");
+            await page.click("#inspect");
+            await setOpening();
+            fs.writeFileSync(dir+"/inspection-"+id+".webp",Buffer.from(await capture(),"base64"));
+          }
           await page.click("#reset");
         }
         assert.deepEqual(errors,[]);

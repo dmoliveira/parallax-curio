@@ -6,6 +6,11 @@ on:
         description: Capture detail studies and measure matched v0.5 views
         type: boolean
         default: false
+      detail_reference:
+        description: Release to compare in detail review
+        type: choice
+        default: v0.5.0
+        options: [v0.5.0, v0.6.0]
       display_review:
         description: Compare display settings and frame pacing with v0.4
         type: boolean
@@ -29,7 +34,7 @@ jobs:
       - run: "$RUNNER_TEMP/curio-browser/node_modules/.bin/playwright install --with-deps chromium"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.detail_review && 'v0.5.0' || inputs.display_review && 'v0.4.0' || 'v0.3.0' }}
+          ref: ${{ inputs.detail_review && inputs.detail_reference || inputs.display_review && 'v0.4.0' || 'v0.3.0' }}
           path: reference
       - name: Inspect fifty drawers in isolated browser contexts
         env:

@@ -228,7 +228,32 @@ export function sorter(s, t, k) {
     s.rod([j * 0.24, 0.54, -0.59], [j * 0.24, 0.54, 0.59], 0.042, iron);
   const threshold = 0.1 + 0.5 * q.b,
     throwD = 0.18 + 0.62 * k;
-  gear(s, 0, 0.82, -0.72, 0.39, 14, t * tau, brass, q.c * 0.2);
+  const camPhase = 7*t*tau + q.c*tau;
+  gear(s, 0, 0.82, -0.72, 0.39, 14, camPhase, brass, q.c * 0.2);
+  // The side lane catches the displaced cups beyond the original roller bed.
+  s.box(1.04,.50,.83,2.22,.11,.61,wood);
+  for (let i=0; i<10; i++) {
+    const x=.04+.222*i;
+    s.rod([x,.55,.58],[x,.55,1.11],.043,iron);
+  }
+  for (const x of [-1.72,1.72]) for (const z of [-.49,.49]) {
+    s.box(x,.19,z,.12,.32,.12,green);
+    s.box(x,.055,z,.24,.05,.20,iron);
+  }
+  for (const z of [-.65,.65])
+    s.rod([-2.12,.52,z],[z<0?2.12:-.15,.52,z],.035,brass);
+  s.rod([-.04,.60,1.16],[2.15,.60,1.16],.042,brass);
+  const gateY=.6+threshold;
+  const tip=[.4,gateY,.08+throwD*(.5+.5*Math.cos(camPhase))];
+  const pin=[.22*Math.cos(camPhase),.82+.22*Math.sin(camPhase),-.59];
+  s.box(0,.68,-.54,.16,.48,.13,green);
+  s.rod([0,.82,-.78],[0,.82,-.42],.053,iron);
+  s.rod(pin,[.16,gateY,mix(-.52,tip[2],.4)],.021,iron);
+  s.ball(...pin,.05,.05,.04,brass);
+  s.rod([0,.58,-.52],[0,1.26,-.52],.037,iron);
+  s.ball(0,gateY,-.52,.081,.061,.081,brass);
+  s.rod([0,gateY,-.52],tip,.044,brass);
+  s.rod([tip[0],tip[1]-.02,tip[2]],[tip[0]+.28,tip[1]-.02,tip[2]],.045,green);
   let diverted = 0;
   for (let i = 0; i < 7; i++) {
     const u = (t + i / 7) % 1,
@@ -256,12 +281,6 @@ export function sorter(s, t, k) {
     );
     if (i % 2 === 0) s.ring(x + 0.17, 0.61 + h * 0.58, z, 0.085, 0.025, brass);
   }
-  s.rod(
-    [0, 0.6 + threshold, -0.52],
-    [0.4, 0.6 + threshold, 0.08 + throwD*(.5+.5*Math.cos(7*t*tau+q.c*tau))],
-    0.044,
-    brass,
-  );
   if (q.mode) s.box(0, 0.62 + threshold, 0, 1, 0.013, 0.96, green);
   return (
     "Gate height " +

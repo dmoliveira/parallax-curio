@@ -72,33 +72,47 @@ export function room(s, t, k) {
     eye = [0, 1.22, 4.6],
     far = 1 + k * 1.6,
     near = 0.4 + q.b * 0.7;
-  // Floor corners are scaled along sight rays. In the peephole image they form a rectangle.
-  const vertex = (u, v, top) => {
-    let depth = mix(near, far, u) * v;
-    let z = 0.65 - depth;
-    let f = (4.6 - z) / 3.95;
-    return [(u - 0.5) * 2.65 * f, 1.22 + ((top ? 2.05 : 0.13) - 1.22) * f, z];
+  // Displace a regular room along rays from the peephole. Its projected
+  // corners stay fixed as the visitor moves either physical back corner.
+  const vertex = (u, v, height) => {
+    const z = .65 - mix(near, far, u) * v;
+    const referenceZ = .65 - 1.75 * v;
+    const scale = (eye[2] - z) / (eye[2] - referenceZ);
+    return [(u - .5) * 2.65 * scale,
+      eye[1] + (mix(.29, 2.05, height) - eye[1]) * scale, z];
   };
-  gridSurface(s, 12, 8, (u, v) => vertex(u, v, false), 0xa98566);
-  for (let i = 0; i < 9; i++)
-    path(s, [vertex(i / 8, 0, false), vertex(i / 8, 1, false)], 0.013, white);
-  for (let i = 0; i < 5; i++)
-    path(s, [vertex(0, i / 4, false), vertex(1, i / 4, false)], 0.013, white);
-  for (const u of [0, 1])
-    s.skin(
-      0,
-      0,
-      0,
-      [
-        vertex(u, 0, false),
-        vertex(u, 1, false),
-        vertex(u, 1, true),
-        vertex(u, 0, true),
-      ],
-      [0, 1, 2, 0, 2, 3],
-      u ? green : 0xbba995,
-    );
-  if (q.mode) gridSurface(s, 8, 6, (u, v) => vertex(u, v, true), white);
+  const panel = (points, color) => s.skin(0, 0, 0, points, [0,1,2,0,2,3], color);
+  // Group tiles by color so the entire checkerboard takes two draws.
+  for (const parity of [0,1]) {
+    const points = [], triangles = [];
+    for (let row=0; row<6; row++) for (let col=0; col<8; col++) {
+      if ((row+col)%2 !== parity) continue;
+      const start=points.length;
+      for (const [dx,dy] of [[0,0],[1,0],[1,1],[0,1]])
+        points.push(vertex((col+dx)/8,(row+dy)/6,0));
+      triangles.push(start,start+1,start+2,start,start+2,start+3);
+    }
+    s.skin(0,0,0,points,triangles,parity ? 0x537570 : 0xe4cda2);
+  }
+  for (const side of [0,1]) {
+    panel([vertex(side,0,0),vertex(side,1,0),vertex(side,1,1),vertex(side,0,1)],side ? 0xa7baa2 : 0xc7a888);
+    for (const height of [.04,.34,.96])
+      path(s,[vertex(side,0,height),vertex(side,1,height)],.023,wood);
+  }
+  panel([vertex(0,1,0),vertex(1,1,0),vertex(1,1,1),vertex(0,1,1)],0xc5b797);
+  // Set window glass slightly forward of the back wall to avoid depth fighting.
+  const windowPoint=(u,h)=>vertex(u,.98,h);
+  for (const left of [.09,.59]) {
+    const right=left+.32, bottom=.42, top=.84;
+    const corners=[windowPoint(left,bottom),windowPoint(right,bottom),windowPoint(right,top),windowPoint(left,top)];
+    panel(corners,0x779fa7);
+    path(s,[...corners,corners[0]],.026,wood);
+    path(s,[windowPoint(left+.16,bottom),windowPoint(left+.16,top)],.013,white);
+    path(s,[windowPoint(left,.64),windowPoint(right,.64)],.013,white);
+  }
+  for (const height of [.04,.34,.96])
+    path(s,[vertex(0,.99,height),vertex(1,.99,height)],.022,wood);
+  if (q.mode) gridSurface(s, 8, 6, (u, v) => vertex(u, v, 1), white);
   for (let d of [0, 1]) {
     let [x, y, z] = vertex(0.19 + 0.62 * d, 0.88, false);
     s.turned(
