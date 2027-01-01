@@ -255,23 +255,35 @@ export function mirror(s, t, k) {
       ).rotation.z = 0.48;
     }
   } else {
-    s.turned(
-      0,
-      0.32,
-      0,
-      [
-        [0.01, 0],
-        [0.26, 0.06],
-        [0.43, 0.26],
-        [0.47, 0.53],
-        [0.42, 0.73],
-        [0.28, 0.9],
-        [0.01, 1.02],
-      ],
-      white,
-      "brass",
-    ).scale.z = 0.28;
-    s.rod([0, 1.48, 0], [0, 2.72, 0], 0.067, brass);
+    // A dished eating surface, rolled rim and continuous tang. The bowl is the probe receiver.
+    const points=[], faces=[], rings=9, sectors=40;
+    for(let side=0;side<2;side++)for(let j=0;j<=rings;j++)for(let i=0;i<sectors;i++){
+      const r=Math.max(.0001,j/rings),a=i*tau/sectors,sy=Math.sin(a);
+      points.push([.41*r*Math.cos(a)*(1-.16*r*sy),.86+.58*r*sy,.21*r*r-.12+.056*r*sy-side*.036]);
+    }
+    const layer=(rings+1)*sectors;
+    for(let j=0;j<rings;j++)for(let i=0;i<sectors;i++){
+      const n=j*sectors+i,k=j*sectors+(i+1)%sectors;
+      faces.push(n,n+sectors,k+sectors,n,k+sectors,k);
+      faces.push(layer+n,layer+k+sectors,layer+n+sectors,layer+n,layer+k,layer+k+sectors);
+    }
+    for(let i=0;i<sectors;i++){
+      const n=rings*sectors+i,k=rings*sectors+(i+1)%sectors;
+      faces.push(n,layer+n,k,k,layer+n,layer+k);
+    }
+    s.skin(0,0,0,points,faces,white,"brass");
+    const grip=[], seam=[];
+    const sections=[[1.37,.090,.144],[1.45,.064,.138],[1.59,.049,.106],[1.73,.053,.084],[1.97,.069,.059],[2.28,.084,.051],[2.52,.098,.062],[2.61,.073,.068],[2.65,.006,.071]];
+    for(const [y,w,z] of sections)for(let i=0;i<12;i++){
+      const a=i*tau/12;grip.push([w*Math.cos(a),y,z+.030*Math.sin(a)]);
+    }
+    for(let j=0;j<sections.length-1;j++)for(let i=0;i<12;i++){
+      const n=j*12+i,k=j*12+(i+1)%12;
+      seam.push(n,n+12,k,k,n+12,k+12);
+    }
+    s.skin(0,0,0,grip,seam,0x795345);
+    for(const y of [1.54,2.49])s.ball(0,y,y<2?.15:.099,.027,.027,.008,brass);
+    s.turned(0,0,-.075,[[0,0],[.24,0],[.25,.04],[.16,.08],[.052,.10],[.04,.30],[0,.32]],iron);
   }
   for (let i = 0; i < 12; i++) {
     let a = (i * tau) / 12 + t * tau,

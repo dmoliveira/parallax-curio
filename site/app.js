@@ -225,7 +225,9 @@ function tick(now) {
   if (playing && active) timer = requestAnimationFrame(tick);
 }
 let displaySettings;
-setupQuality(state=>{displaySettings=state;if(engine){engine.setQuality(state);draw()}});
+setupQuality(state=>{displaySettings=state;if(engine){engine.setQuality(state);draw()}},()=>{
+  playing=false; cancelAnimationFrame(timer); $("play").textContent="Play";
+});
 cards();
 route();
 onhashchange = route;
