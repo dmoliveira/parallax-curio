@@ -1,100 +1,12 @@
 <!doctype html>
-<html lang="en" data-edition="4">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Workshop measurements · Parallax Curio</title>
-    <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="./report.css" />
-  </head>
-  <body>
-    <header>
-      <a href="../">Parallax Curio</a>
-      <nav>
-        <a href="../#collection">Collection</a
-        ><a href="./v0.3.html">Previous edition</a>
-      </nav>
-    </header>
-    <main>
-      <section class="report-head">
-        <div>
-          <small>PERFORMANCE NOTEBOOK · V0.4</small>
-          <h1>The cost of a miniature</h1>
-          <p>
-            Compare the revised workshops with their v0.3 versions, drawer by
-            drawer. Each comparison paired both editions on one hosted runner and a 640
-            × 480 canvas.
-          </p>
-        </div>
-        <img src="../thumbs/3.webp" alt="Rendered pottery workshop" />
-      </section>
-      <div class="summary">
-        <article>
-          <small>Blood build</small><strong>14.18 s</strong
-          ><span>1.23 GiB peak RSS on Linux</span>
-        </article>
-        <article>
-          <small>Cached repeat</small><strong>0.05 s</strong
-          ><span>66.7 MiB peak RSS</span>
-        </article>
-        <article>
-          <small>Shipped WASM</small><strong>5,620 B</strong
-          ><span id="capacity">Geometry, editing and material transport</span>
-        </article>
-      </div>
-      <h2>Drawer measurements</h2>
-      <p id="method"></p>
-      <div class="filters">
-        <label
-          >Measurement<select id="view">
-            <option value="render">Browser rendering</option>
-            <option value="logic">Scene &amp; Blood</option>
-            <option value="checks">Verification</option>
-          </select></label
-        ><label
-          >Find a drawer<input
-            type="search"
-            id="search"
-            placeholder="Name or number" /></label
-        ><label>Order by<select id="order"></select></label
-        ><span id="count" aria-live="polite"></span>
-      </div>
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr id="head"></tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-      <h2>Library startup</h2><p>The v0.3 and v0.4 releases ship identical Blood, Three.js and Matter.js files. For the v0.3 startup measurements, each module was loaded in five fresh Node processes on an Apple M5 Pro. Times and memory changes are medians. Blood includes reading and instantiating the WASM file. Three.js includes its core module. These startup costs exclude scene construction, graphics drivers and GPU allocations. A negative heap change can occur when Node collects garbage between samples.</p><div class="scroll"><table><thead><tr><th>Module</th><th>File bytes</th><th>gzip bytes</th><th>Load ms</th><th>Heap change MiB</th><th>RSS change MiB</th></tr></thead><tbody><tr><td>Blood WASM</td><td>5,620</td><td>2,374</td><td>32.69</td><td>-0.27</td><td>0.94</td></tr><tr><td>Three.js</td><td>720,032</td><td>179,887</td><td>900.46</td><td>2.12</td><td>6.34</td></tr><tr><td>Matter.js</td><td>83,517</td><td>25,943</td><td>34.23</td><td>0.57</td><td>1.47</td></tr></tbody></table></div>
-<h2>Reading the results</h2><p>Across 50 drawers, the median synchronized frame was 186.8 ms, compared with 295.3 ms in the matched v0.3 run. 48 drawers were faster. The Orchard Calendar took 25.8 ms longer, and the coral study took 2.6 ms longer. Portrait in Pinholes measured 177.7 ms versus 1459.7 ms. Each edition has 250 measured frames. A second matched run covers the three drawers revised after visual inspection.</p>
-      <p>
-        Browser times include JavaScript, software rendering and a synchronized
-        pixel readback. The signed difference compares each drawer’s five-pose
-        median against the matched v0.3 run. JS heap is an end-of-sample
-        observation. Node peak RSS includes the full process. WASM linear memory
-        is buffer capacity. These are overlapping memory measurements.
-      </p>
-      <p>
-        Each local scene measurement uses a new low-priority worker. macOS
-        thermal pressure is checked before each worker. The verification column
-        measures browser automation, including navigation, control changes and
-        preview capture. Original per-drawer authoring durations were untracked.
-        The few recorded editing intervals cover only part of this revision.
-      </p>
-      <p class="downloads">
-        <a href="runs/render-v4/current.jsonl">Workshop render samples</a
-        ><a href="runs/render-v4/reference.jsonl">Matched reference</a
-        ><a href="runs/workshop-v4/drawers.jsonl">Scene samples</a
-        ><a href="runs/workshop-v3/kernel.json">Seven Blood export timings</a
-        ><a href="runs/workshop-v3/imports.json">Library startup and memory</a
-        ><a href="runs/render-v4/environment.json">Browser environment</a
-        ><a href="runs/workshop-v4/environment.json">Local environment</a
-        ><a href="runs/build-52695890644/first.time">Compiler log</a
-        ><a href="runs/build-52695890644/repeat.time">Repeat log</a>
-      </p>
-    </main>
-    <script type="module" src="./report.js"></script>
-  </body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio playback · Parallax Curio</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="report.css"><style>.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair figure{margin:0}.pair img{display:block;width:100%;height:auto}.pair figcaption{padding:.45rem 0}.scroll{max-height:62vh}main>h2{margin-top:2rem}@media(max-width:560px){.pair{grid-template-columns:1fr}}</style></head>
+<body><header><a href="../">Parallax Curio</a><nav><a href="../#collection">Workshops</a><a href="v0.4.html">Previous notebook</a></nav></header><main>
+<h1>Studio playback</h1><p>All 50 workshops on an Apple M5 Pro. Across the warmed 480 × 360 High playback samples, the median interval between changed poses was <strong>16.70 ms</strong>. The 95th percentile was 16.70 ms and the worst interval was 16.80 ms.</p>
+<h2>The lighthouse at the same pose</h2><div class="pair"><figure><img src="runs/display-v5/reference-2.png" alt="Earlier lighthouse with flat triangular beams"><figcaption>v0.4</figcaption></figure><figure><img src="runs/display-v5/current-2.png" alt="Revised coastal lighthouse with a jetty, lens supports and fading light"><figcaption>v0.5 · <a href="../#2">Open the lighthouse</a></figcaption></figure></div>
+<h2>Playback under load</h2><p>We replayed 40 callbacks spaced 200 ms apart from the start of the pottery timeline. After eight seconds the old player reached 48.3%. The revised player completed the loop and returned to 0.0%.</p>
+<h2>Three matched hardware replays</h2><p>Apple M5 Pro, headless Chromium using ANGLE Metal. High renders 480 × 360 pixels, Low renders 336 × 251. The fixed route warms eight frames, then records 90 poses. A separate Play-button pass measures intervals between changed slider poses without forced GPU synchronization. ¹ Median milliseconds.</p><div class="scroll"><table><thead><tr><th>Workshop</th><th>Version</th><th>Preset</th><th>Submit ms¹</th><th>Work + sync ms¹</th><th>Pose p50</th><th>p95</th><th>p99</th><th>Worst ms</th><th>Longest run >16.67 ms</th></tr></thead><tbody><tr><td><a href="../#3">The Potter’s Signature</a></td><td>v0.4</td><td>High</td><td>14.70</td><td>16.80</td><td>33.30</td><td>33.40</td><td>33.50</td><td>33.50</td><td>90</td></tr><tr><td><a href="../#36">The Reflection Tailor</a></td><td>v0.4</td><td>High</td><td>16.60</td><td>19.10</td><td>33.30</td><td>33.40</td><td>33.40</td><td>33.40</td><td>90</td></tr><tr><td><a href="../#40">The Two-Faced Sculpture</a></td><td>v0.4</td><td>High</td><td>3.10</td><td>4.70</td><td>33.30</td><td>33.40</td><td>33.50</td><td>33.50</td><td>90</td></tr><tr><td><a href="../#3">The Potter’s Signature</a></td><td>v0.5</td><td>High</td><td>1.20</td><td>2.70</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#3">The Potter’s Signature</a></td><td>v0.5</td><td>Low</td><td>0.90</td><td>2.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#36">The Reflection Tailor</a></td><td>v0.5</td><td>High</td><td>2.10</td><td>4.40</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>5</td></tr><tr><td><a href="../#36">The Reflection Tailor</a></td><td>v0.5</td><td>Low</td><td>1.70</td><td>4.00</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#40">The Two-Faced Sculpture</a></td><td>v0.5</td><td>High</td><td>3.10</td><td>4.50</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#40">The Two-Faced Sculpture</a></td><td>v0.5</td><td>Low</td><td>2.90</td><td>4.30</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr></tbody></table></div>
+<h2>Desktop-size player</h2><p>1440 × 900 browser viewport, device pixel ratio 2. The canvas sizes reflect the actual gallery layout and the applied High or Low setting.</p><div class="scroll"><table><thead><tr><th>Workshop</th><th>Preset</th><th>Canvas pixels</th><th>p50</th><th>p95</th><th>p99</th><th>Worst ms</th><th>JS heap MiB</th></tr></thead><tbody><tr><td><a href="../#3">The Potter’s Signature</a></td><td>High</td><td>1445 × 1132</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>6.39</td></tr><tr><td><a href="../#3">The Potter’s Signature</a></td><td>Low</td><td>595 × 466</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>6.38</td></tr><tr><td><a href="../#36">The Reflection Tailor</a></td><td>High</td><td>1445 × 1132</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>14.17</td></tr><tr><td><a href="../#36">The Reflection Tailor</a></td><td>Low</td><td>595 × 466</td><td>16.70</td><td>16.70</td><td>16.70</td><td>16.70</td><td>14.80</td></tr><tr><td><a href="../#40">The Two-Faced Sculpture</a></td><td>High</td><td>1445 × 1132</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>15.84</td></tr><tr><td><a href="../#40">The Two-Faced Sculpture</a></td><td>Low</td><td>595 × 466</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>9.27</td></tr></tbody></table></div>
+<h2>All 50 workshops</h2><p>37 of 50 had a lower median synchronized software-render time. The revised lighthouse took 111.00 ms versus 70.90 ms in v0.4.</p><p>The first three timing columns compare the two versions using synchronized pixel reads on hosted Chromium with SwiftShader, five poses per drawer and 90 in the three detailed studies. The remaining columns measure real-time playback in v0.5 on Metal at 480 × 360. Each visit warms six changed poses before sampling up to 60. Times describe submitted poses. Display scanout and physical input latency require separate measurement.</p><div class="scroll"><table><thead><tr><th>Workshop</th><th>v0.4 sync ms</th><th>v0.5 sync ms</th><th>Difference</th><th>Metal pose p50</th><th>p95</th><th>p99</th><th>Worst ms</th><th>Longest run >16.67 ms</th></tr></thead><tbody><tr><td><a href="../#1">The Last Light in the Tin</a></td><td>76.30</td><td>75.70</td><td>-0.60</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#2">The Lighthouse Keeper</a></td><td>70.90</td><td>111.00</td><td>+40.10</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#3">The Potter’s Signature</a></td><td>218.30</td><td>118.80</td><td>-99.50</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#4">A Moth in the Letter</a></td><td>82.90</td><td>84.20</td><td>+1.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#5">Rain Takes the Stairs</a></td><td>99.80</td><td>98.50</td><td>-1.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#6">The Fossil That Never Was</a></td><td>58.20</td><td>59.20</td><td>+1.00</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#7">The Sea Behind the Curtain</a></td><td>93.70</td><td>93.20</td><td>-0.50</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#8">The Plant That Finds the Lamp</a></td><td>61.30</td><td>62.30</td><td>+1.00</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#9">The Mask Between Expressions</a></td><td>69.30</td><td>68.20</td><td>-1.10</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#10">The Last Stone</a></td><td>72.20</td><td>73.00</td><td>+0.80</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#11">The Shadow Typesetter</a></td><td>53.60</td><td>52.50</td><td>-1.10</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#12">The Unequal Gears</a></td><td>81.80</td><td>81.30</td><td>-0.50</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#13">The Umbrella Tram</a></td><td>76.10</td><td>74.60</td><td>-1.50</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#14">The Porcelain Sorter</a></td><td>104.50</td><td>103.20</td><td>-1.30</td><td>16.70</td><td>16.70</td><td>16.70</td><td>16.70</td><td>4</td></tr><tr><td><a href="../#15">An Elevator for the Moon</a></td><td>66.80</td><td>66.50</td><td>-0.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#16">The Marble Photo Finish</a></td><td>80.20</td><td>77.90</td><td>-2.30</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#17">The Self-Packing Chair</a></td><td>63.40</td><td>63.70</td><td>+0.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#18">The Clock That Knits</a></td><td>117.30</td><td>118.10</td><td>+0.80</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#19">The Last Ferry Bell</a></td><td>62.70</td><td>60.50</td><td>-2.20</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#20">The Impossible Handoff</a></td><td>66.00</td><td>62.80</td><td>-3.20</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#21">One Hundred Winters</a></td><td>90.70</td><td>87.70</td><td>-3.00</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#22">A River Remembers</a></td><td>97.80</td><td>94.90</td><td>-2.90</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#23">The Glacier’s Negative</a></td><td>89.10</td><td>88.40</td><td>-0.70</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#24">The City Under the Paint</a></td><td>84.80</td><td>83.20</td><td>-1.60</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#25">A Tide Pool for One Hour</a></td><td>112.40</td><td>111.90</td><td>-0.50</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#26">The Avalanche Archive</a></td><td>101.00</td><td>99.10</td><td>-1.90</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#27">The Orchard Calendar</a></td><td>87.20</td><td>84.40</td><td>-2.80</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#28">The Coral’s Autobiography</a></td><td>67.20</td><td>65.70</td><td>-1.50</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#29">Kiln Witness</a></td><td>70.70</td><td>70.40</td><td>-0.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#30">The Island in the Ice Core</a></td><td>65.60</td><td>64.80</td><td>-0.80</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#31">The Anamorphic Alley</a></td><td>82.40</td><td>76.70</td><td>-5.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#32">The Room That Changes Size</a></td><td>61.60</td><td>61.70</td><td>+0.10</td><td>16.70</td><td>16.70</td><td>16.70</td><td>16.70</td><td>4</td></tr><tr><td><a href="../#33">Six Slices, One Creature</a></td><td>77.20</td><td>78.70</td><td>+1.50</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#34">The Material Forgery Desk</a></td><td>184.20</td><td>182.40</td><td>-1.80</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#35">Zoetrope Foundry</a></td><td>174.10</td><td>172.10</td><td>-2.00</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#36">The Reflection Tailor</a></td><td>231.10</td><td>159.20</td><td>-71.90</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#37">A Map You Can Crumple</a></td><td>56.70</td><td>57.50</td><td>+0.80</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#38">Portrait in Pinholes</a></td><td>69.50</td><td>67.50</td><td>-2.00</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#39">The Stained-Glass Clock</a></td><td>119.60</td><td>120.10</td><td>+0.50</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#40">The Two-Faced Sculpture</a></td><td>229.80</td><td>229.30</td><td>-0.50</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#41">Lost-and-Found Footsteps</a></td><td>70.30</td><td>67.60</td><td>-2.70</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#42">The Camera That Missed the Magician</a></td><td>80.50</td><td>79.10</td><td>-1.40</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#43">Elevator Archaeology</a></td><td>72.20</td><td>71.10</td><td>-1.10</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#44">The Night Market in One Suitcase</a></td><td>77.00</td><td>77.30</td><td>+0.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#45">The Train Window Loop</a></td><td>97.00</td><td>96.80</td><td>-0.20</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#46">The Museum of Broken Handles</a></td><td>76.50</td><td>76.90</td><td>+0.40</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>4</td></tr><tr><td><a href="../#47">A Street for Two Scales</a></td><td>93.70</td><td>93.40</td><td>-0.30</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#48">The Apartment Between Frames</a></td><td>78.20</td><td>76.60</td><td>-1.60</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#49">The Bridge That Draws Itself</a></td><td>55.50</td><td>55.20</td><td>-0.30</td><td>16.70</td><td>16.70</td><td>16.80</td><td>16.80</td><td>3</td></tr><tr><td><a href="../#50">The Town That Hears Noon</a></td><td>129.80</td><td>129.50</td><td>-0.30</td><td>16.70</td><td>16.80</td><td>16.80</td><td>16.80</td><td>3</td></tr></tbody></table></div>
+<h2>Inspection at phone width</h2><div class="pair"><figure><img loading="lazy" src="runs/display-v5/cue-38-Low.png" alt="Resolved pinhole portrait at Low"><figcaption>Pinhole registration · Low</figcaption></figure><figure><img loading="lazy" src="runs/display-v5/cue-38-High.png" alt="Resolved pinhole portrait at High"><figcaption>Pinhole registration · High</figcaption></figure></div><p><a href="runs/display-v5/display-mobile.png">Display controls at 390 CSS pixels</a> · <a href="runs/display-v5/cue-36-High.png">Inspect the spoon and its reflection</a></p>
+<h2>Reading the frame budget</h2><p>At 60 Hz one refresh takes 16.67 ms. Browser timestamps round to fractions of a millisecond, so consecutive 16.7 ms samples can count as over budget even during regular 60 Hz playback. Inspect the percentiles and worst hitches alongside the run lengths. Cold navigation and initialization are recorded separately in the raw data.</p>
+<p class="downloads"><a href="runs/display-v5/metal.jsonl">Matched Metal runs</a><a href="runs/display-v5/playback.jsonl">Hardware playback sweep</a><a href="runs/display-v5/desktop.jsonl">Desktop playback and heap</a><a href="runs/studio-v5/drawers.jsonl">Lighthouse and reflection scene measurements</a><a href="runs/display-v5/software.jsonl">Hosted software runs</a><a href="runs/display-v5/environment.json">Environment and source revisions</a><a href="v0.4.html">Compiler, memory and previous measurements</a></p></main></body></html>

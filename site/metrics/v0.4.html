@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-edition="4">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workshop measurements · Parallax Curio</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./report.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../">Parallax Curio</a>
+      <nav>
+        <a href="../#collection">Collection</a
+        ><a href="./v0.3.html">Previous edition</a>
+      </nav>
+    </header>
+    <main>
+      <section class="report-head">
+        <div>
+          <small>PERFORMANCE NOTEBOOK · V0.4</small>
+          <h1>The cost of a miniature</h1>
+          <p>
+            Compare the revised workshops with their v0.3 versions, drawer by
+            drawer. Each comparison paired both editions on one hosted runner and a 640
+            × 480 canvas.
+          </p>
+        </div>
+        <img src="../thumbs/3.webp" alt="Rendered pottery workshop" />
+      </section>
+      <div class="summary">
+        <article>
+          <small>Blood build</small><strong>14.18 s</strong
+          ><span>1.23 GiB peak RSS on Linux</span>
+        </article>
+        <article>
+          <small>Cached repeat</small><strong>0.05 s</strong
+          ><span>66.7 MiB peak RSS</span>
+        </article>
+        <article>
+          <small>Shipped WASM</small><strong>5,620 B</strong
+          ><span id="capacity">Geometry, editing and material transport</span>
+        </article>
+      </div>
+      <h2>Drawer measurements</h2>
+      <p id="method"></p>
+      <div class="filters">
+        <label
+          >Measurement<select id="view">
+            <option value="render">Browser rendering</option>
+            <option value="logic">Scene &amp; Blood</option>
+            <option value="checks">Verification</option>
+          </select></label
+        ><label
+          >Find a drawer<input
+            type="search"
+            id="search"
+            placeholder="Name or number" /></label
+        ><label>Order by<select id="order"></select></label
+        ><span id="count" aria-live="polite"></span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr id="head"></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <h2>Library startup</h2><p>The v0.3 and v0.4 releases ship identical Blood, Three.js and Matter.js files. For the v0.3 startup measurements, each module was loaded in five fresh Node processes on an Apple M5 Pro. Times and memory changes are medians. Blood includes reading and instantiating the WASM file. Three.js includes its core module. These startup costs exclude scene construction, graphics drivers and GPU allocations. A negative heap change can occur when Node collects garbage between samples.</p><div class="scroll"><table><thead><tr><th>Module</th><th>File bytes</th><th>gzip bytes</th><th>Load ms</th><th>Heap change MiB</th><th>RSS change MiB</th></tr></thead><tbody><tr><td>Blood WASM</td><td>5,620</td><td>2,374</td><td>32.69</td><td>-0.27</td><td>0.94</td></tr><tr><td>Three.js</td><td>720,032</td><td>179,887</td><td>900.46</td><td>2.12</td><td>6.34</td></tr><tr><td>Matter.js</td><td>83,517</td><td>25,943</td><td>34.23</td><td>0.57</td><td>1.47</td></tr></tbody></table></div>
+<h2>Reading the results</h2><p>Across 50 drawers, the median synchronized frame was 186.8 ms, compared with 295.3 ms in the matched v0.3 run. 48 drawers were faster. The Orchard Calendar took 25.8 ms longer, and the coral study took 2.6 ms longer. Portrait in Pinholes measured 177.7 ms versus 1459.7 ms. Each edition has 250 measured frames. A second matched run covers the three drawers revised after visual inspection.</p>
+      <p>
+        Browser times include JavaScript, software rendering and a synchronized
+        pixel readback. The signed difference compares each drawer’s five-pose
+        median against the matched v0.3 run. JS heap is an end-of-sample
+        observation. Node peak RSS includes the full process. WASM linear memory
+        is buffer capacity. These are overlapping memory measurements.
+      </p>
+      <p>
+        Each local scene measurement uses a new low-priority worker. macOS
+        thermal pressure is checked before each worker. The verification column
+        measures browser automation, including navigation, control changes and
+        preview capture. Original per-drawer authoring durations were untracked.
+        The few recorded editing intervals cover only part of this revision.
+      </p>
+      <p class="downloads">
+        <a href="runs/render-v4/current.jsonl">Workshop render samples</a
+        ><a href="runs/render-v4/reference.jsonl">Matched reference</a
+        ><a href="runs/workshop-v4/drawers.jsonl">Scene samples</a
+        ><a href="runs/workshop-v3/kernel.json">Seven Blood export timings</a
+        ><a href="runs/workshop-v3/imports.json">Library startup and memory</a
+        ><a href="runs/render-v4/environment.json">Browser environment</a
+        ><a href="runs/workshop-v4/environment.json">Local environment</a
+        ><a href="runs/build-52695890644/first.time">Compiler log</a
+        ><a href="runs/build-52695890644/repeat.time">Repeat log</a>
+      </p>
+    </main>
+    <script type="module" src="./report.js"></script>
+  </body>
+</html>

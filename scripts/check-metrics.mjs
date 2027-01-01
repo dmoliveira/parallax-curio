@@ -55,7 +55,7 @@ for (const edition of [3,4]) for (const label of ["current", "reference"]) {
           s.syncedMs >= 0,
       );
     }
-    if (edition===4 && label === "current")
+    if (edition===4 && label === "current" && d.id!==2)
       assert.equal(
         d.previewBytes,
         fs.statSync(new URL("../../thumbs/" + d.id + ".webp", dir)).size,
@@ -87,3 +87,18 @@ for(const key of ["blood","three","matter"]) {
   for(const file of entry.sizes) assert.equal(file.bytes,fs.statSync(new URL("../../assets/"+file.file,dir)).size);
   assert(entry.samples.every(s=>s.wallMs>0 && Number.isFinite(s.rssChangeBytes) && s.peakProcessRssKiB>0));
 }
+
+const displayDir=new URL("display-v5/",dir);
+const sampleFile=name=>fs.readFileSync(new URL(name+".jsonl",displayDir),"utf8").trim().split("\n").map(JSON.parse);
+const host=sampleFile("software"), playback=sampleFile("playback"), metal=sampleFile("metal");
+assert.equal(new Set(playback.map(r=>r.id)).size,50);
+for(const r of playback)assert(r.frames.length>0 && r.frames.every(n=>n>0) && /Metal/.test(r.device));
+for(const variant of ["current","reference"]){
+  const normal=host.filter(r=>r.variant===variant && r.preset==="High");
+  assert.equal(new Set(normal.map(r=>r.id)).size,50);
+  assert(normal.every(r=>r.width===480 && r.height===360 && r.samples.length>=5));
+}
+assert.equal(metal.length,9);
+const lamp=JSON.parse(fs.readFileSync(new URL("environment.json",displayDir)));
+assert.equal(lamp.lighthousePreviewBytes,fs.statSync(new URL("../../thumbs/2.webp",dir)).size);
+console.log("Verified the current lighthouse capture and the 50-workshop Metal and SwiftShader datasets.");

@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.5.0 · Light and motion
+
+- Workshops advance from elapsed time. Slow frames preserve the eight-second loop, and scrubbing during playback starts from the selected pose.
+- Five graphics presets expose render resolution, shadow-map size and reflection detail. Apply, Cancel and Defaults operate on the pending choices. Custom settings and independent text size survive a reload.
+- The pottery studio reuses each vessel until its profile changes. The reflection workshop reuses its vessel and gives the spoon a concave bowl, continuous handle and isolated reflective finish. Turned geometry is reused across the collection.
+- The lighthouse gains a landing stage, rock shelf, entrance and glazed lantern structure. Tapered light fades with distance. Boat inspection reports when the beam crosses its bearing.
+- The performance notebook contains hardware playback samples, matched before-and-after captures and per-workshop software-rendering observations.
+
 ## v0.4.0 · A closer look
 
 - Fifty composed opening views and fifty named, editable examples. Pin a result, change the scene and compare its measurement with the pinned image.

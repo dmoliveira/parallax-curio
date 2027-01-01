@@ -2,6 +2,18 @@
 
 [Open the searchable drawer report](https://dmoliveira.github.io/parallax-curio/metrics/). The downloadable records retain the individual observations. A drawer number links each observation to its exhibit.
 
+## v0.5.0 display and playback
+
+The [live frame-pacing report](https://dmoliveira.github.io/parallax-curio/metrics/) includes Apple M5 Pro playback, matched software-rendering work, before-and-after lighthouse captures and the exact benchmark inputs. The Blood binary and the three bundled library versions match v0.4. The [previous notebook](https://dmoliveira.github.io/parallax-curio/metrics/v0.4.html) preserves their compiler, memory and startup measurements.
+
+The matched hardware run replays pottery, reflections and the two-shadow sculpture on Chromium with ANGLE Metal at 480 × 360 CSS pixels. High uses native resolution at DPR 1. Low uses 336 × 251 internal pixels. Eight warm-up frames precede 90 measured slider poses. CPU-side submission ends after the input handler returns. The synchronized sample ends after reading a WebGL pixel. A separate Play-button pass counts the animation callbacks at which a new pose is observable. GPU timestamps, display scanout and physical button-to-photon latency were unmeasured.
+
+The full hardware sweep visits all fifty scenes in one browser session and pauses between drawers. Each visit measures 60 changed poses after six warm-up intervals, unless its six-second deadline expires. Desktop-size replays use the natural player layout at 1440 × 900 and DPR 2. Heap observations in the desktop replays come from Chromium’s Runtime domain and exclude GPU memory.
+
+Reproduce the regression with the pottery timeline at zero and forty animation callbacks spaced 200 ms apart. Compare the elapsed-time trace with the prior release. To reproduce the render comparison, serve the v0.4 and current `site/` directories, set `CURIO_REFERENCE` and `CURIO_CURRENT` to their URLs and run `node scripts/check-display.cjs` with Playwright available. The [hosted runs](https://github.com/dmoliveira/parallax-curio/actions/runs/53081135686) cover all fifty, followed by matched reruns for [pottery and the reflection workshop](https://github.com/dmoliveira/parallax-curio/actions/runs/53081381511), the [final spoon inspection](https://github.com/dmoliveira/parallax-curio/actions/runs/53082218388) and the [final lighthouse](https://github.com/dmoliveira/parallax-curio/actions/runs/53081617624). Raw samples, including startup durations, are in [display-v5](site/metrics/runs/display-v5).
+
+For a local rollback, serve a clean checkout of tag `v0.4.0`. Display preferences use a separate versioned local-storage key, `parallax-curio-display-v1`. The older build ignores it.
+
 ## v0.4.0 workshop review
 
 Across 50 drawers, the median synchronized frame was 186.8 ms, compared with 295.3 ms in the matched v0.3 run. 48 drawers were faster. The Orchard Calendar took 25.8 ms longer, and the coral study took 2.6 ms longer. Portrait in Pinholes measured 177.7 ms versus 1459.7 ms. Each edition has 250 measured frames. A second matched run covers the three drawers revised after visual inspection.

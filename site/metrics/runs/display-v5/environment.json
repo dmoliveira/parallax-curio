@@ -1,0 +1,23 @@
+{
+  "release": "v0.5.0",
+  "baseline": "v0.4.0",
+  "high": "DPR cap 1.7, 1024px key shadows, 128px reflection faces",
+  "desktop": "Device scale factor 2 at 1440 \u00d7 900",
+  "fixedOutput": "480 \u00d7 360 CSS pixels at DPR 1",
+  "hardware": "Apple M5 Pro; ANGLE Metal; serial workers; macOS thermal check between drawers",
+  "software": "Ubuntu 24.04; ANGLE SwiftShader; fixed DPR 1",
+  "hostedRuns": {
+    "all": "53081135686",
+    "3,36": "53081381511",
+    "2": "53081617624",
+    "final 36": "53082218388"
+  },
+  "lighthousePreviewBytes": 13514,
+  "hardwareBrowser": "161.0.8219.4",
+  "hostedSource": {
+    "all": "8c0852d",
+    "3,36": "210200c",
+    "2": "44dce98",
+    "final 36": "65aec9a"
+  }
+}

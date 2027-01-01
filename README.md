@@ -6,6 +6,12 @@
 
 Fifty browser-based miniatures about shape, mechanisms, material and time. Fold a lamp, scrub a theater crank, or rotate a carved volume until a second silhouette appears. Every drawer has a direct link, three editable parameters, a reversible timeline, an inspection mode and a result you can pin for comparison. Each workshop opens with a camera angle chosen for the model. Its named example moves the controls to a second editable state.
 
+## 🎛️ Display and playback
+
+Open **Display** from the gallery or a workshop. High is the authored look. Low reduces the internal resolution, shadow maps and reflection captures while keeping the light and reflection puzzles usable. Custom remembers your individual choices. Larger text is independent of the graphics preset.
+
+**Play** follows an eight-second clock. Drag the timeline to restart from any pose. Opening Display pauses the workshop. [Compare hardware frame pacing and the lighthouse renders](https://dmoliveira.github.io/parallax-curio/metrics/).
+
 ## 🔍 Three drawers to start with
 
 | Open a miniature | Try this |
