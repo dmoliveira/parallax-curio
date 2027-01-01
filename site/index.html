@@ -43,6 +43,7 @@
       </div>
       <div id="collection">
         <h2>The collection</h2>
+        <p><a href="./details/">Browse the 50 close-up studies →</a></p>
         <label
           >Find an exhibit
           <input
@@ -55,9 +56,10 @@
       </div>
     </section>
     <section id="detail" hidden>
-      <a href="#collection">← Collection</a>
+      <div class="drawer-links"><a href="#collection">← Collection</a><a href="./details/">Detail studies</a></div>
       <div class="layout">
         <div class="viewport"><figure id="pinned" hidden><img alt="Pinned model and camera position"><figcaption><span id="pin-note"></span> <button id="dismiss" aria-label="Remove pinned view">×</button></figcaption></figure>
+          <button id="detail-view" type="button" aria-pressed="false">Close-up</button>
           <canvas
             aria-label="Interactive miniature. Drag to orbit or use the rotate buttons."
           ></canvas
@@ -78,7 +80,7 @@
           <button id="inspect" aria-pressed="false"></button>
           <output id="observation" aria-live="off"></output>
           <div class="controls">
-            <button id="detail-view" type="button" aria-pressed="false">Close-up</button><button id="closer" aria-label="Zoom in">＋</button><button id="farther" aria-label="Zoom out">−</button><button id="pin">Pin view</button><button id="reset">Reset</button><button id="play">Play</button
+            <button id="closer" aria-label="Zoom in">＋</button><button id="farther" aria-label="Zoom out">−</button><button id="pin">Pin view</button><button id="reset">Reset</button><button id="play">Play</button
             ><button id="wire" aria-pressed="false">Wireframe</button
             ><button id="left" aria-label="Rotate left">↶</button
             ><button id="right" aria-label="Rotate right">↷</button>

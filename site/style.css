@@ -247,3 +247,9 @@ button[aria-pressed="true"] {
 #quality-panel button[type=submit]{background:#214f42;color:white}
 .large-type #detail aside label,.large-type #brief,.large-type #observation,.large-type button,.large-type #quality-panel label{font-size:1.12rem}
 @media(max-width:420px){header{flex-wrap:wrap;gap:.35rem}header nav{flex-wrap:wrap}}
+
+#detail-view{position:absolute;z-index:2;top:10px;right:10px;max-width:64%;padding:.45rem .7rem;background:#fffcf2ed;color:#26463a;border:1px solid #a69b87;border-radius:4px;font-size:.84rem;line-height:1.25}
+#detail-view[aria-pressed="true"]{color:white;background:#274a3e}
+#detail-view:disabled{display:none}
+
+.drawer-links{display:flex;gap:1rem;justify-content:space-between;align-items:baseline;margin:.65rem 0}

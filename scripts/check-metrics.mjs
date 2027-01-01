@@ -42,6 +42,7 @@ assert.equal(
 console.log(
   "Verified historical capture, Blood and render records for all 50 drawers.",
 );
+const revisedModels = [1,12,16,19,41,42,47,49,50];
 for (const edition of [3,4]) for (const label of ["current", "reference"]) {
   for (const d of table("render-v"+edition+"/" + label + ".jsonl")) {
     assert.deepEqual(d.canvas, [640, 480]);
@@ -55,7 +56,7 @@ for (const edition of [3,4]) for (const label of ["current", "reference"]) {
           s.syncedMs >= 0,
       );
     }
-    if (edition===4 && label === "current" && d.id!==2)
+    if (edition===4 && label === "current" && d.id!==2 && !revisedModels.includes(d.id))
       assert.equal(
         d.previewBytes,
         fs.statSync(new URL("../../thumbs/" + d.id + ".webp", dir)).size,
@@ -102,3 +103,25 @@ assert.equal(metal.length,9);
 const lamp=JSON.parse(fs.readFileSync(new URL("environment.json",displayDir)));
 assert.equal(lamp.lighthousePreviewBytes,fs.statSync(new URL("../../thumbs/2.webp",dir)).size);
 console.log("Verified the current lighthouse capture and the 50-workshop Metal and SwiftShader datasets.");
+
+const detailRows = fs.readFileSync(new URL("detail-render-v6/samples.jsonl",dir),"utf8").trim().split("\n").map(JSON.parse);
+for(const edition of ["reference","current"]){
+  const records=detailRows.filter(r=>r.edition===edition);
+  assert.deepEqual(records.map(r=>r.id).sort((a,b)=>a-b),Array.from({length:50},(_,i)=>i+1));
+  for(const row of records){
+    for(const samples of edition==="current"?[row.wideMs,row.detailMs]:[row.wideMs]){
+      assert(samples.length===5 && samples.every(t=>Number.isFinite(t) && t>=0));
+    }
+    assert(row.heap.usedSize>0 && row.checkMs>0);
+    if(edition==="current"){
+      assert.equal(row.detailBytes,fs.statSync(new URL("../../details/previews/"+row.id+".webp",dir)).size);
+      if(revisedModels.includes(row.id))assert.equal(row.wideBytes,fs.statSync(new URL("../../thumbs/"+row.id+".webp",dir)).size);
+    }
+  }
+}
+console.log("Verified 750 synchronized frames and published close-up captures.");
+const hardware = name=>fs.readFileSync(new URL("detail-v6/"+name+"detail-playback.jsonl",dir),"utf8").trim().split("\n").map(JSON.parse);
+for(const [records,ids] of [[hardware(""),revisedModels],[hardware("final/"),[1,50]]]){
+  assert.deepEqual(records.map(r=>r.id),ids);
+  assert(records.every(r=>r.view==="detail" && r.width===480 && r.height===360 && r.frames.length>0 && r.frames.every(ms=>ms>0) && /Metal/.test(r.device)));
+}

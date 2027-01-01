@@ -76,7 +76,8 @@ function draw() {
   reportFrame();
 }
 async function route() {
-  const e = exhibits.find((e) => e.id === Number(location.hash.slice(1)));
+  const routeMatch=location.hash.match(/^#(\d+)(\/detail)?$/);
+  const e=routeMatch && exhibits.find(entry=>entry.id===Number(routeMatch[1]));
   if (active) {
     editStates.set(active.id, {
       values: ["value", "edit-b", "edit-c", "time"].map((id) => $(id).value),
@@ -135,6 +136,10 @@ async function route() {
     engine.reset(e.id);
     engine.wire((wire = false));
     $("wire").setAttribute("aria-pressed", "false");
+    if(routeMatch[2]){
+      $("inspect").setAttribute("aria-pressed","false");
+      engine.toggleDetail(e.id);
+    }
     draw();
     canvas.dataset.exhibit = e.id;
   } catch (err) {

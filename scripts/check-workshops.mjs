@@ -73,3 +73,16 @@ assert.match(draw(48, 0.6, 0, { b: 0, c: 0 }), /0 of 3/);
 console.log(
   "Verified 50 authored briefs, opening poses, and outcome regressions for geometry, routing, rigging, projection and mass conservation.",
 );
+const { details } = await import("../site/workshop/details.js");
+const guide = readFileSync(new URL("../site/details/index.html",import.meta.url),"utf8");
+assert.equal(details.length,51);
+assert.equal(new Set(details.slice(1).map(row=>row[0])).size,50);
+for(const [id,study] of details.entries()){
+  if(!id) continue;
+  const [name,...camera]=study;
+  assert(name.length && camera.length===6 && camera.every(Number.isFinite) && camera[5]>0);
+  assert(guide.includes(`href="../#${id}/detail"`) && guide.includes(`<h3>${name}</h3>`));
+  const preview=readFileSync(new URL(`../site/details/previews/${id}.webp`,import.meta.url));
+  assert.equal(preview.toString("ascii",8,12),"WEBP");
+}
+console.log("Verified field guide links, named camera positions and fifty WebP captures.");

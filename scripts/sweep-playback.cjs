@@ -16,8 +16,9 @@ const fs = require("node:fs");
       deviceScaleFactor: desktop ? 2 : 1,
     });
     const cdp = await page.context().newCDPSession(page);
+    const closeUp = process.env.CURIO_VIEW === "detail";
     const output =
-      process.env.CURIO_RESULTS + (desktop ? "/desktop.jsonl" : "/sweep.jsonl");
+      process.env.CURIO_RESULTS + (closeUp ? "/detail-playback.jsonl" : desktop ? "/desktop.jsonl" : "/sweep.jsonl");
     const seen = new Set(
       fs.existsSync(output)
         ? fs
@@ -68,6 +69,11 @@ const fs = require("node:fs");
           await page.click("#quality-form [type=submit]");
           await page.click("#reset");
         }
+        if (closeUp) {
+          await page.click("#detail-view");
+          if (await page.getAttribute("#detail-view","aria-pressed") !== "true")
+            throw Error("Close-up unavailable for drawer " + id);
+        }
         await page.evaluate(() => dispatchEvent(new Event("resize")));
         const data = await page.evaluate(async (desktop) => {
           const canvas = document.querySelector("canvas"),
@@ -103,7 +109,7 @@ const fs = require("node:fs");
         seen.add(key);
         fs.appendFileSync(
           output,
-          JSON.stringify({ id, preset, thermal, heap, ...data }) + "\n",
+          JSON.stringify({ id, preset, thermal, heap, ...(closeUp && {view:"detail"}), ...data }) + "\n",
         );
       }
   } finally {

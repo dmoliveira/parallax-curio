@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.6.0 · Detail studies
+
+- Fifty named close-ups with individual orbit centers, a visual field guide and shareable links. Returning to wide view restores the previous camera.
+- Nine miniatures gain modeled details, including bearings on the gear shafts, rail ties at the marble finish, a timber hinge deck and articulated travelers.
+- The performance notebook compares wide and close-up cameras at five poses per drawer and includes local Blood and memory observations for the revised models.
+
 ## v0.5.0 · Light and motion
 
 - Workshops advance from elapsed time. Slow frames preserve the eight-second loop, and scrubbing during playback starts from the selected pose.

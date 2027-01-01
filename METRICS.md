@@ -2,6 +2,10 @@
 
 [Open the searchable drawer report](https://dmoliveira.github.io/parallax-curio/metrics/). The downloadable records retain the individual observations. A drawer number links each observation to its exhibit.
 
+## v0.6.0 detail studies
+
+[Compare all fifty close-ups with their wide views and the previous release](https://dmoliveira.github.io/parallax-curio/metrics/details.html). The page reports median synchronized input times, JavaScript heap and elapsed verification time per drawer. Raw samples retain the five individual observations. Nine changed model builders also have [process CPU, memory, Blood calls and thermal measurements](site/metrics/runs/detail-v6/drawers.jsonl). The edit intervals in [the work log](metrics/work.jsonl) measure observed file edits. Per-drawer authoring duration is unknown.
+
 ## v0.5.0 display and playback
 
 The [live frame-pacing report](https://dmoliveira.github.io/parallax-curio/metrics/) includes Apple M5 Pro playback, matched software-rendering work, before-and-after lighthouse captures and the exact benchmark inputs. The Blood binary and the three bundled library versions match v0.4. The [previous notebook](https://dmoliveira.github.io/parallax-curio/metrics/v0.4.html) preserves their compiler, memory and startup measurements.
