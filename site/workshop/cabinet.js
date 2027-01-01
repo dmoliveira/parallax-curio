@@ -83,6 +83,22 @@ export function lighthouse(s, t, k) {
     N = 2 + Math.round(q.b * 5),
     yaw = t * tau,
     beamWidth = 0.07 + q.c * 0.26;
+  // The chart-like water relief is fixed in the plinth coordinate system.
+  const water=[];
+  const ix=[];
+  for(let j=0;j<=14;j++)for(let i=0;i<=22;i++){
+    const x=(i/22-.5)*4.52,z=(j/14-.5)*2.92;
+    water.push([x,.095+.016*Math.sin(x*6+z*4)+.009*Math.sin(z*11-x*3),z]);
+    if(j<14 && i<22){const n=j*23+i;ix.push(n,n+23,n+1,n+1,n+23,n+24);}
+  }
+  s.skin(0,0,0,water,ix,0x528c8c,"silk");
+  for(let i=0;i<15;i++){
+    const a=i*tau/15,r=.78+.09*Math.sin(i*4.35);
+    s.ball(r*Math.cos(a),.109,.80*r*Math.sin(a),.17+.04*Math.sin(i),.073+.026*Math.cos(i),.14, i%2?0x7a7c70:0x5c6967);
+  }
+  for(let j=0;j<10;j++)s.box(-1.52+j*.092,.21,.41,.084,.063,.32,wood);
+  for(const x of [-1.49,-.73])for(const z of [.26,.56])
+    s.rod([x,.03,z],[x,.32,z],.038,wood);
   const tower = [
     [0.68, 0],
     [0.7, 0.1],
@@ -156,7 +172,13 @@ export function lighthouse(s, t, k) {
     iron,
     "brass",
   );
-  s.ball(0, 2.0, 0, 0.13, 0.16, 0.13, 0xffe9a4);
+  const lamp=s.ball(0, 2.0, 0, 0.13, 0.16, 0.13, 0xffe9a4);
+  lamp.material.emissive?.setHex(0xffd382);
+  lamp.material.emissiveIntensity=.9;
+  s.ball(0,2.64,0,.048,.07,.048,brass);
+  s.rod([0,2.66,0],[0,2.83,0],.012,brass);
+  const boatAngle=Math.atan2(.75,1.65);
+  const inBeam=Math.abs(Math.atan2(Math.sin((yaw-boatAngle)*N),Math.cos((yaw-boatAngle)*N)))/N <= beamWidth;
   for (let i = 0; i < N; i++) {
     let a = yaw + (i * tau) / N;
     const p = [
@@ -172,7 +194,7 @@ export function lighthouse(s, t, k) {
     N +
     " flashes per revolution · duty cycle " +
     Math.round(Math.min(1, (N * beamWidth) / Math.PI) * 100) +
-    "%"
+    "%" + (q.mode ? (inBeam ? " · beam at boat" : " · between beams") : "")
   );
 }
 export function moth(s, t, k) {
