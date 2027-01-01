@@ -253,3 +253,5 @@ button[aria-pressed="true"] {
 #detail-view:disabled{display:none}
 
 .drawer-links{display:flex;gap:1rem;justify-content:space-between;align-items:baseline;margin:.65rem 0}
+
+.transport{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin:.25rem 0 .8rem}.transport label{margin:0}.transport select{font:inherit;padding:.35rem;color:inherit}.transport button{min-width:4.5rem}

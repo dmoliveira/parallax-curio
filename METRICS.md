@@ -2,6 +2,10 @@
 
 [Open the searchable drawer report](https://dmoliveira.github.io/parallax-curio/metrics/). The downloadable records retain the individual observations. A drawer number links each observation to its exhibit.
 
+## v0.7.0 perspective and porcelain
+
+[Compare the room and sorter](https://dmoliveira.github.io/parallax-curio/metrics/perspective.html). The matched wide-view tests use the same five poses at 480 × 360 on SwiftShader. The short Metal runs measure successive timeline changes during normal-speed close-up playback. Raw observations include Node process memory, Blood linear memory and thermal state.
+
 ## v0.6.0 detail studies
 
 [Compare all fifty close-ups with their wide views and the previous release](https://dmoliveira.github.io/parallax-curio/metrics/details.html). The page reports median synchronized input times, JavaScript heap and elapsed verification time per drawer. Raw samples retain the five individual observations. Nine changed model builders also have [process CPU, memory, Blood calls and thermal measurements](site/metrics/runs/detail-v6/drawers.jsonl). The edit intervals in [the work log](metrics/work.jsonl) measure observed file edits. Per-drawer authoring duration is unknown.

@@ -1,6 +1,6 @@
 {
   "name": "parallax-curio",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Fifty interactive procedural miniatures",
   "scripts": {
     "test": "node scripts/check.mjs && node scripts/check-workshops.mjs && node scripts/check-metrics.mjs",

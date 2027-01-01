@@ -15,6 +15,7 @@ let engine,
   wire = false,
   playbackStart = 0,
   initialPhase = 0,
+  playbackRate = 1,
   timer = 0;
 function cards() {
   const q = $("search").value.toLowerCase();
@@ -228,9 +229,23 @@ $("play").onclick = () => {
   cancelAnimationFrame(timer);
   if (playing) timer = requestAnimationFrame(tick);
 };
+function phaseAt(now) {
+  const offset = Math.max(0,now-playbackStart)*playbackRate/8;
+  return ((initialPhase+offset)%1000+1000)%1000;
+}
+$("play-rate").onchange = () => {
+  const now = performance.now();
+  initialPhase = playing ? phaseAt(now) : Number($("time").value);
+  playbackStart = now;
+  playbackRate = Number($("play-rate").value);
+  if (playing) {
+    $("time").value = initialPhase;
+    draw();
+  }
+};
 function tick(now) {
   if (active && playing) {
-    $("time").value = (initialPhase + Math.max(0,now-playbackStart)/8) % 1000;
+    $("time").value = phaseAt(now);
     draw();
   }
   if (playing && active) timer = requestAnimationFrame(tick);

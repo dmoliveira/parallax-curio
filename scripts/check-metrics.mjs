@@ -42,6 +42,7 @@ assert.equal(
 console.log(
   "Verified historical capture, Blood and render records for all 50 drawers.",
 );
+const perspectiveModels = [14,32];
 const revisedModels = [1,12,16,19,41,42,47,49,50];
 for (const edition of [3,4]) for (const label of ["current", "reference"]) {
   for (const d of table("render-v"+edition+"/" + label + ".jsonl")) {
@@ -56,7 +57,7 @@ for (const edition of [3,4]) for (const label of ["current", "reference"]) {
           s.syncedMs >= 0,
       );
     }
-    if (edition===4 && label === "current" && d.id!==2 && !revisedModels.includes(d.id))
+    if (edition===4 && label === "current" && d.id!==2 && !revisedModels.includes(d.id) && !perspectiveModels.includes(d.id))
       assert.equal(
         d.previewBytes,
         fs.statSync(new URL("../../thumbs/" + d.id + ".webp", dir)).size,
@@ -114,7 +115,8 @@ for(const edition of ["reference","current"]){
     }
     assert(row.heap.usedSize>0 && row.checkMs>0);
     if(edition==="current"){
-      assert.equal(row.detailBytes,fs.statSync(new URL("../../details/previews/"+row.id+".webp",dir)).size);
+      const detailFile = perspectiveModels.includes(row.id) ? "perspective-v7/previous-detail-"+row.id+".webp" : "../../details/previews/"+row.id+".webp";
+      assert.equal(row.detailBytes,fs.statSync(new URL(detailFile,dir)).size);
       if(revisedModels.includes(row.id))assert.equal(row.wideBytes,fs.statSync(new URL("../../thumbs/"+row.id+".webp",dir)).size);
     }
   }
@@ -124,4 +126,15 @@ const hardware = name=>fs.readFileSync(new URL("detail-v6/"+name+"detail-playbac
 for(const [records,ids] of [[hardware(""),revisedModels],[hardware("final/"),[1,50]]]){
   assert.deepEqual(records.map(r=>r.id),ids);
   assert(records.every(r=>r.view==="detail" && r.width===480 && r.height===360 && r.frames.length>0 && r.frames.every(ms=>ms>0) && /Metal/.test(r.device)));
+}
+
+const latestFile=new URL("perspective-v7/samples.jsonl",dir);
+const latest=fs.readFileSync(latestFile,"utf8").trim().split("\n").map(JSON.parse);
+assert.deepEqual(latest.map(r=>r.edition+"/"+r.id).sort(),["current/14","current/32","reference/14","reference/32"]);
+for(const row of latest){
+  assert(row.wideMs.length===5 && row.heap.usedSize>0);
+  if(row.edition==="current"){
+    assert.equal(row.wideBytes,fs.statSync(new URL("../../thumbs/"+row.id+".webp",dir)).size);
+    assert.equal(row.detailBytes,fs.statSync(new URL("../../details/previews/"+row.id+".webp",dir)).size);
+  }
 }

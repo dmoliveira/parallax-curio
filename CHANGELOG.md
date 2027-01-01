@@ -1,5 +1,12 @@
 # Release notes
 
+## v0.7.0 · Perspective and porcelain
+
+- All fifty timelines support forward, slow and reverse playback. Changing speed while playing preserves the current phase.
+- The peephole room has a visible checkerboard floor, two glazed windows and consistent projected corners across both depth controls.
+- The porcelain sorter gains a cam-driven gate, a receiver with rollers and a supported conveyor.
+- The new notebook includes matched v0.6 renders, hardware playback intervals and local memory measurements for both models.
+
 ## v0.6.0 · Detail studies
 
 - Fifty named close-ups with individual orbit centers, a visual field guide and shareable links. Returning to wide view restores the previous camera.

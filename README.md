@@ -14,7 +14,7 @@ Fifty browser-based miniatures about shape, mechanisms, material and time. Fold 
 
 Open **Display** from the gallery or a workshop. High is the authored look. Low reduces the internal resolution, shadow maps and reflection captures while keeping the light and reflection puzzles usable. Custom remembers your individual choices. Larger text is independent of the graphics preset.
 
-**Play** follows an eight-second clock. Drag the timeline to restart from any pose. Opening Display pauses the workshop. [Compare hardware frame pacing and the lighthouse renders](https://dmoliveira.github.io/parallax-curio/metrics/).
+**Play** follows an eight-second clock at 1×. Use the speed selector to slow a mechanism or run it backward. Try it at the [porcelain sorting gate](https://dmoliveira.github.io/parallax-curio/#14/detail), or [compare the peephole room before and after its projection repair](https://dmoliveira.github.io/parallax-curio/metrics/perspective.html). Drag the timeline to restart from any pose. Opening Display pauses the workshop. [Compare hardware frame pacing and the lighthouse renders](https://dmoliveira.github.io/parallax-curio/metrics/).
 
 ## 🔍 Three drawers to start with
 

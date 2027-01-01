@@ -86,3 +86,17 @@ for(const [id,study] of details.entries()){
   assert.equal(preview.toString("ascii",8,12),"WEBP");
 }
 console.log("Verified field guide links, named camera positions and fifty WebP captures.");
+// A regular floor has visible depth through the peephole. Both rear-corner
+// edits must preserve its projected tile corners while shifting the real room.
+const {room} = await import("../site/workshop/illusions.js");
+function projectedFloor(k,b) {
+  let tiles;
+  room({...stage,controls:{b,c:.5,mode:true},skin(x,y,z,points){
+    tiles ??= points;
+    return shape();
+  }},.5,k);
+  return tiles.map(([x,y,z])=>[x/(4.6-z),(y-1.22)/(4.6-z)]);
+}
+const floor=projectedFloor(0,1);
+assert(Math.max(...floor.map(p=>p[1]))-Math.min(...floor.map(p=>p[1]))>.05);
+assert(projectedFloor(1,0).every((p,i)=>p.every((v,j)=>Math.abs(v-floor[i][j])<1e-9)));
