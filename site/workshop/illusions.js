@@ -99,13 +99,20 @@ export function room(s, t, k) {
     for (const height of [.04,.34,.96])
       path(s,[vertex(side,0,height),vertex(side,1,height)],.023,wood);
   }
-  panel([vertex(0,1,0),vertex(1,1,0),vertex(1,1,1),vertex(0,1,1)],0xc5b797);
-  // Set window glass slightly forward of the back wall to avoid depth fighting.
-  const windowPoint=(u,h)=>vertex(u,.98,h);
+  // Give each window a real opening. The asymmetric wall twists as its
+  // corners move, so glass laid over a single quad would intersect the wall.
+  const bays=[0,.09,.41,.59,.91,1];
+  const levels=[0,.42,.84,1];
+  for (let i=0;i<bays.length-1;i++) for(let j=0;j<levels.length-1;j++){
+    const [left,right]=bays.slice(i,i+2), [bottom,top]=levels.slice(j,j+2);
+    const glazed=(i===1 || i===3) && j===1;
+    panel([vertex(left,1,bottom),vertex(right,1,bottom),vertex(right,1,top),vertex(left,1,top)],
+      glazed ? 0x779fa7 : 0xc5b797);
+  }
+  const windowPoint=(u,h)=>vertex(u,.965,h);
   for (const left of [.09,.59]) {
     const right=left+.32, bottom=.42, top=.84;
     const corners=[windowPoint(left,bottom),windowPoint(right,bottom),windowPoint(right,top),windowPoint(left,top)];
-    panel(corners,0x779fa7);
     path(s,[...corners,corners[0]],.026,wood);
     path(s,[windowPoint(left+.16,bottom),windowPoint(left+.16,top)],.013,white);
     path(s,[windowPoint(left,.64),windowPoint(right,.64)],.013,white);
